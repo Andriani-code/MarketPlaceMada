@@ -25,4 +25,33 @@ class OrderItemModel {
       subtotal: (json['sous_total'] as num).toDouble(),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id_detail': id,
+      'id_commande': orderId,
+      'id_produit': productId,
+      'quantite': quantity,
+      'prix_unitaire': priceUnit,
+      'sous_total': subtotal,
+    };
+  }
+
+  OrderItemModel copyWith({
+    int? id,
+    int? orderId,
+    int? productId,
+    int? quantity,
+    double? priceUnit,
+    double? subtotal,
+  }) {
+    return OrderItemModel(
+      id: id ?? this.id,
+      orderId: orderId ?? this.orderId,
+      productId: productId ?? this.productId,
+      quantity: quantity ?? this.quantity,
+      priceUnit: priceUnit ?? this.priceUnit,
+      subtotal: subtotal ?? this.subtotal,
+    );
+  }
 }

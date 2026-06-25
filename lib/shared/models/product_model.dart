@@ -29,7 +29,12 @@ class ProductModel {
       prix: (json['prix'] as num).toDouble(),
       stock: json['stock'],
       statut: ProductStatus.values.firstWhere(
-            (e) => e.name == json['statut_produit'].toLowerCase(),
+        (e) =>
+            e.name.toLowerCase().replaceAll('_', '') ==
+            (json['statut_produit'] as String).toLowerCase().replaceAll(
+              '_',
+              '',
+            ),
         orElse: () => ProductStatus.actif,
       ),
       idCategorie: json['id_categorie'],
@@ -39,6 +44,7 @@ class ProductModel {
 
   Map<String, dynamic> toJson() {
     return {
+      'id_produit': id,
       'nom': nom,
       'description': description,
       'prix': prix,
@@ -47,5 +53,27 @@ class ProductModel {
       'id_categorie': idCategorie,
       'id_vendeur': idVendeur,
     };
+  }
+
+  ProductModel copyWith({
+    int? id,
+    String? nom,
+    String? description,
+    double? prix,
+    int? stock,
+    ProductStatus? statut,
+    int? idCategorie,
+    String? idVendeur,
+  }) {
+    return ProductModel(
+      id: id ?? this.id,
+      nom: nom ?? this.nom,
+      description: description ?? this.description,
+      prix: prix ?? this.prix,
+      stock: stock ?? this.stock,
+      statut: statut ?? this.statut,
+      idCategorie: idCategorie ?? this.idCategorie,
+      idVendeur: idVendeur ?? this.idVendeur,
+    );
   }
 }

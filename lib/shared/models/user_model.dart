@@ -30,7 +30,9 @@ class UserModel {
       adresse: json['adresse'],
       photoProfil: json['photo_profil'],
       role: UserRole.values.firstWhere(
-            (e) => e.name == json['role'].toLowerCase(),
+        (e) =>
+            e.name.toLowerCase().replaceAll('_', '') ==
+            (json['role'] as String).toLowerCase().replaceAll('_', ''),
         orElse: () => UserRole.client,
       ),
       estActif: json['est_actif'],
@@ -48,5 +50,27 @@ class UserModel {
       'role': role.name.toUpperCase(),
       'est_actif': estActif,
     };
+  }
+
+  UserModel copyWith({
+    String? id,
+    String? nom,
+    String? prenom,
+    String? telephone,
+    String? adresse,
+    String? photoProfil,
+    UserRole? role,
+    bool? estActif,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      nom: nom ?? this.nom,
+      prenom: prenom ?? this.prenom,
+      telephone: telephone ?? this.telephone,
+      adresse: adresse ?? this.adresse,
+      photoProfil: photoProfil ?? this.photoProfil,
+      role: role ?? this.role,
+      estActif: estActif ?? this.estActif,
+    );
   }
 }
