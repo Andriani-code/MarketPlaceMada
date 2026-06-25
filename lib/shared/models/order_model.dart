@@ -22,12 +22,42 @@ class OrderModel {
       id: json['id_commande'],
       date: DateTime.parse(json['date_commande']),
       statut: OrderStatus.values.firstWhere(
-            (e) => e.name == json['statut_commande'].toLowerCase(),
+        (e) => e.name.toLowerCase().replaceAll('_', '') ==
+               (json['statut_commande'] as String).toLowerCase().replaceAll('_', ''),
         orElse: () => OrderStatus.enAttente,
       ),
       montantTotal: (json['montant_total'] as num).toDouble(),
       idClient: json['id_client'],
       adresseLivraison: json['adresse_livraison'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id_commande': id,
+      'date_commande': date.toIso8601String(),
+      'statut_commande': statut.name.toUpperCase(),
+      'montant_total': montantTotal,
+      'id_client': idClient,
+      'adresse_livraison': adresseLivraison,
+    };
+  }
+
+  OrderModel copyWith({
+    int? id,
+    DateTime? date,
+    OrderStatus? statut,
+    double? montantTotal,
+    String? idClient,
+    String? adresseLivraison,
+  }) {
+    return OrderModel(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      statut: statut ?? this.statut,
+      montantTotal: montantTotal ?? this.montantTotal,
+      idClient: idClient ?? this.idClient,
+      adresseLivraison: adresseLivraison ?? this.adresseLivraison,
     );
   }
 }

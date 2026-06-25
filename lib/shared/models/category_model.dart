@@ -16,4 +16,24 @@ class CategoryModel {
       description: json['description'],
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id_categorie': id,
+      'nom': nom,
+      'description': description,
+    };
+  }
+
+  CategoryModel copyWith({
+    int? id,
+    String? nom,
+    String? description,
+  }) {
+    return CategoryModel(
+      id: id ?? this.id,
+      nom: nom ?? this.nom,
+      description: description ?? this.description,
+    );
+  }
 }
