@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'config/routes/app_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  await Supabase.initialize(
+    url: 'https://yiugonhfqjisynipcsvx.supabase.co',
+    anonKey: 'sb_publishable_hWCzm2xuKgDdCPShAXq-Fg_wjelAPKj',
+  );
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
