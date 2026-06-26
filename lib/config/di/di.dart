@@ -18,6 +18,7 @@ import '../../shared/repositories/payment_repository.dart';
 import '../../shared/repositories_impl/payment_repository_impl.dart';
 import '../../shared/repositories/delivery_repository.dart';
 import '../../shared/repositories_impl/delivery_repository_impl.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -55,4 +56,7 @@ Future<void> init() async {
   sl.registerLazySingleton<DeliveryRepository>(
     () => DeliveryRepositoryImpl(sl()),
   );
+
+  // Blocs
+  sl.registerFactory(() => AuthBloc(sl()));
 }

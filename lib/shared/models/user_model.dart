@@ -30,7 +30,7 @@ class UserModel {
       adresse: json['adresse'],
       photoProfil: json['photo_profil'],
       role: UserRole.values.firstWhere(
-            (e) => e.name == json['role'].toLowerCase(),
+        (e) => e.name == json['role'].toLowerCase(),
         orElse: () => UserRole.client,
       ),
       estActif: json['est_actif'],

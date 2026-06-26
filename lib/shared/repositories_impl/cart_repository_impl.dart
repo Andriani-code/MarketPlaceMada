@@ -39,8 +39,8 @@ class CartRepositoryImpl implements CartRepository {
   @override
   Future<void> clearCart(String userId) async {
     // This requires a custom delete where id_client = userId
-    // Since SupabaseService.delete only supports single column eq, 
-    // I'll implement this in a way that is compatible or assume 
+    // Since SupabaseService.delete only supports single column eq,
+    // I'll implement this in a way that is compatible or assume
     // we'll update SupabaseService later.
     final items = await getByUserId(userId);
     for (var item in items) {

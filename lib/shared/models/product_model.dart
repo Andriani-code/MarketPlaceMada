@@ -29,7 +29,7 @@ class ProductModel {
       prix: (json['prix'] as num).toDouble(),
       stock: json['stock'],
       statut: ProductStatus.values.firstWhere(
-            (e) => e.name == json['statut_produit'].toLowerCase(),
+        (e) => e.name == json['statut_produit'].toLowerCase(),
         orElse: () => ProductStatus.actif,
       ),
       idCategorie: json['id_categorie'],

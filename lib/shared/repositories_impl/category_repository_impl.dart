@@ -15,11 +15,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
 
   @override
   Future<CategoryModel> getById(int id) async {
-    final data = await _supabase.fetchById(
-      'categories',
-      'id_categorie',
-      id,
-    );
+    final data = await _supabase.fetchById('categories', 'id_categorie', id);
     return CategoryModel.fromJson(data);
   }
 

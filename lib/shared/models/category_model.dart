@@ -3,11 +3,7 @@ class CategoryModel {
   final String nom;
   final String? description;
 
-  CategoryModel({
-    required this.id,
-    required this.nom,
-    this.description,
-  });
+  CategoryModel({required this.id, required this.nom, this.description});
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
     return CategoryModel(
@@ -18,18 +14,10 @@ class CategoryModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id_categorie': id,
-      'nom': nom,
-      'description': description,
-    };
+    return {'id_categorie': id, 'nom': nom, 'description': description};
   }
 
-  CategoryModel copyWith({
-    int? id,
-    String? nom,
-    String? description,
-  }) {
+  CategoryModel copyWith({int? id, String? nom, String? description}) {
     return CategoryModel(
       id: id ?? this.id,
       nom: nom ?? this.nom,

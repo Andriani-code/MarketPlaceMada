@@ -26,12 +26,7 @@ class VendorRepositoryImpl implements VendorRepository {
 
   @override
   Future<void> update(VendorModel vendor) async {
-    await _supabase.update(
-      'vendeurs',
-      vendor.toJson(),
-      'id',
-      vendor.id,
-    );
+    await _supabase.update('vendeurs', vendor.toJson(), 'id', vendor.id);
   }
 
   @override

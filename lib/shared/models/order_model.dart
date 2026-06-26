@@ -22,8 +22,12 @@ class OrderModel {
       id: json['id_commande'],
       date: DateTime.parse(json['date_commande']),
       statut: OrderStatus.values.firstWhere(
-        (e) => e.name.toLowerCase().replaceAll('_', '') ==
-               (json['statut_commande'] as String).toLowerCase().replaceAll('_', ''),
+        (e) =>
+            e.name.toLowerCase().replaceAll('_', '') ==
+            (json['statut_commande'] as String).toLowerCase().replaceAll(
+              '_',
+              '',
+            ),
         orElse: () => OrderStatus.enAttente,
       ),
       montantTotal: (json['montant_total'] as num).toDouble(),

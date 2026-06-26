@@ -15,10 +15,10 @@ class ProductRepositoryImpl implements ProductRepository {
 
   @override
   Future<List<ProductModel>> getByCategory(int categoryId) async {
-    // This is a custom query, but we can reuse fetchAll and filter locally 
-    // or add a custom method to SupabaseService. For now, let's assume 
+    // This is a custom query, but we can reuse fetchAll and filter locally
+    // or add a custom method to SupabaseService. For now, let's assume
     // SupabaseService.fetchAll handles it or we implement a filter.
-    // Since SupabaseService doesn't have a filter yet, I'll use a simple trick 
+    // Since SupabaseService doesn't have a filter yet, I'll use a simple trick
     // or suggest adding one. Let's implement a simple filter here.
     final data = await _supabase.fetchAll('produits');
     return data

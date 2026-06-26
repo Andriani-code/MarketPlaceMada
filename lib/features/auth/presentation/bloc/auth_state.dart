@@ -1,15 +1,15 @@
-abstract class AuthState {}
+enum AuthStatus { initial, authenticating, authenticated, unauthenticated, failure }
 
-class AuthInitial extends AuthState {}
+class AuthState {
+  final AuthStatus status;
+  final String? errorMessage;
 
-class AuthLoading extends AuthState {}
+  AuthState({this.status = AuthStatus.initial, this.errorMessage});
 
-class AuthAuthenticated extends AuthState {}
-
-class AuthUnauthenticated extends AuthState {}
-
-class AuthError extends AuthState {
-  final String message;
-
-  AuthError(this.message);
+  AuthState copyWith({AuthStatus? status, String? errorMessage}) {
+    return AuthState(
+      status: status ?? this.status,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
+  }
 }

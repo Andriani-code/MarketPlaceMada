@@ -18,13 +18,15 @@ class DeliveryModel {
     return DeliveryModel(
       id: json['id_livraison'] ?? json['id'],
       mode: DeliveryMode.values.firstWhere(
-        (e) => e.name.toLowerCase().replaceAll('_', '') ==
-               (json['mode'] as String).toLowerCase().replaceAll('_', ''),
+        (e) =>
+            e.name.toLowerCase().replaceAll('_', '') ==
+            (json['mode'] as String).toLowerCase().replaceAll('_', ''),
         orElse: () => DeliveryMode.aDomicile,
       ),
       statut: DeliveryStatus.values.firstWhere(
-        (e) => e.name.toLowerCase().replaceAll('_', '') ==
-               (json['statut'] as String).toLowerCase().replaceAll('_', ''),
+        (e) =>
+            e.name.toLowerCase().replaceAll('_', '') ==
+            (json['statut'] as String).toLowerCase().replaceAll('_', ''),
         orElse: () => DeliveryStatus.enAttente,
       ),
       numeroSuivi: json['numero_suivi'],

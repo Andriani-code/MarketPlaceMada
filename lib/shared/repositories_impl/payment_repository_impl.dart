@@ -20,12 +20,7 @@ class PaymentRepositoryImpl implements PaymentRepository {
 
   @override
   Future<void> updateStatus(int id, String status) async {
-    await _supabase.update(
-      'paiements',
-      {'statut': status},
-      'id_paiement',
-      id,
-    );
+    await _supabase.update('paiements', {'statut': status}, 'id_paiement', id);
   }
 
   @override

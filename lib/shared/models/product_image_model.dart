@@ -3,11 +3,7 @@ class ProductImageModel {
   final String url;
   final int ordre;
 
-  ProductImageModel({
-    required this.id,
-    required this.url,
-    required this.ordre,
-  });
+  ProductImageModel({required this.id, required this.url, required this.ordre});
 
   factory ProductImageModel.fromJson(Map<String, dynamic> json) {
     return ProductImageModel(

@@ -19,13 +19,15 @@ class PaymentModel {
       id: json['id_paiement'] ?? json['id'],
       montant: (json['montant'] as num).toDouble(),
       mode: PaymentMode.values.firstWhere(
-        (e) => e.name.toLowerCase().replaceAll('_', '') ==
-               (json['mode'] as String).toLowerCase().replaceAll('_', ''),
+        (e) =>
+            e.name.toLowerCase().replaceAll('_', '') ==
+            (json['mode'] as String).toLowerCase().replaceAll('_', ''),
         orElse: () => PaymentMode.mvola,
       ),
       statut: PaymentStatus.values.firstWhere(
-        (e) => e.name.toLowerCase().replaceAll('_', '') ==
-               (json['statut'] as String).toLowerCase().replaceAll('_', ''),
+        (e) =>
+            e.name.toLowerCase().replaceAll('_', '') ==
+            (json['statut'] as String).toLowerCase().replaceAll('_', ''),
         orElse: () => PaymentStatus.enAttente,
       ),
     );
