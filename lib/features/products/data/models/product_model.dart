@@ -1,25 +1,32 @@
-class ProductModel {
-  final String id;
-  final String name;
-  final String description;
-  final double price;
-  final String imageUrl;
+import '../domain/entities/product.dart';
+import 'package:equatable/equatable.dart';
 
-  ProductModel({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.price,
-    required this.imageUrl,
+class ProductModel extends Product with EquatableMixin {
+  const ProductModel({
+    required super.id,
+    required super.nom,
+    super.description,
+    required super.prix,
+    required super.stock,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      description: json['description'] as String,
-      price: (json['price'] as num).toDouble(),
-      imageUrl: json['image_url'] as String,
+      id: json['id_produit'] as int,
+      nom: json['nom'] as String,
+      description: json['description'] as String?,
+      prix: (json['prix'] as num).toDouble(),
+      stock: json['stock'] as int,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id_produit': id,
+      'nom': nom,
+      'description': description,
+      'prix': prix,
+      'stock': stock,
+    };
   }
 }
