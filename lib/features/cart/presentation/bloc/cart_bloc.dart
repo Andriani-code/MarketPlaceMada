@@ -16,7 +16,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   ) async {
     emit(CartLoading());
     try {
-      final items = await repository.getCartItems();
+      // TODO: Replace 'dummy-user-id' with actual user ID from AuthBloc/Service
+      final items = await repository.getCartItems('dummy-user-id');
       emit(CartLoaded(items: items));
     } catch (e) {
       emit(CartError(e.toString()));
