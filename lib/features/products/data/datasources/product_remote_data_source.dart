@@ -1,4 +1,4 @@
-import '../../../core/services/supabase_service.dart';
+import 'package:market_place_mada/core/services/supabase_service.dart';
 import '../models/product_model.dart';
 
 class ProductRemoteDataSource {
@@ -7,7 +7,7 @@ class ProductRemoteDataSource {
   ProductRemoteDataSource(this._supabaseService);
 
   Future<List<ProductModel>> getProducts() async {
-    final response = await _supabaseService.fetchAll('products');
+    final response = await _supabaseService.fetchAll('produits');
     return response.map((e) => ProductModel.fromJson(e)).toList();
   }
 }

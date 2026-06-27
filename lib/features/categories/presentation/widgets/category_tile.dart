@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../shared/widgets/custom_icon_widget.dart';
+import 'package:market_place_mada/shared/widgets/custom_icon_widget.dart';
 import '../../domain/entities/category.dart';
 
 class CategoryTile extends StatelessWidget {

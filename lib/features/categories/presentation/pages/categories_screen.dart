@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../config/di/di.dart';
-import '../../../shared/widgets/app_navigation.dart';
+import 'package:market_place_mada/config/di/di.dart';
+import 'package:market_place_mada/shared/widgets/app_navigation.dart';
 import '../bloc/categories_bloc.dart';
 import '../bloc/categories_event.dart';
 import '../bloc/categories_state.dart';
@@ -27,7 +27,6 @@ class CategoriesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Assuming AuthBloc is registered and provided correctly
     final authBloc = BlocProvider.of<AuthBloc>(context);
     final authStatus = authBloc.state.status;
 
