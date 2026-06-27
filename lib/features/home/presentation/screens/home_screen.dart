@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:market_place_mada/config/di/di.dart';
 import '../bloc/home_bloc.dart';
+import '../widgets/home_app_bar_widget.dart';
+import '../widgets/home_search_bar_widget.dart';
+import '../widgets/home_hero_banner_widget.dart';
+import '../widgets/home_categories_widget.dart';
+import '../widgets/home_popular_products_widget.dart';
+import '../widgets/home_vendor_cta_widget.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -11,7 +17,7 @@ class HomeScreen extends StatelessWidget {
     return BlocProvider(
       create: (context) => sl<HomeBloc>()..add(LoadHomeData()),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Market Place Mada')),
+        appBar: const HomeAppBarWidget(),
         body: BlocBuilder<HomeBloc, HomeState>(
           builder: (context, state) {
             if (state is HomeLoading) {
@@ -19,10 +25,16 @@ class HomeScreen extends StatelessWidget {
             } else if (state is HomeLoaded) {
               return ListView(
                 children: [
-                  // Placeholder for Banner, Categories, Products
-                  Text('Banners: ${state.banners.length}'),
-                  Text('Categories: ${state.categories.length}'),
-                  Text('Products: ${state.popularProducts.length}'),
+                  const HomeSearchBarWidget(),
+                  const SizedBox(height: 16),
+                  HomeHeroBannerWidget(banners: state.banners),
+                  const SizedBox(height: 24),
+                  HomeCategoriesWidget(categories: state.categories),
+                  const SizedBox(height: 24),
+                  HomePopularProductsWidget(products: state.popularProducts),
+                  const SizedBox(height: 16),
+                  const HomeVendorCtaWidget(),
+                  const SizedBox(height: 16),
                 ],
               );
             } else if (state is HomeError) {

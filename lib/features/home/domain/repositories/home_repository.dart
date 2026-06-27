@@ -1,5 +1,5 @@
-import '../entities/home_entities.dart';
-import '../../../shared/models/product_model.dart';
+import 'package:market_place_mada/features/home/domain/entities/home_entities.dart';
+import 'package:market_place_mada/shared/models/product_model.dart';
 
 abstract class HomeRepository {
   Future<List<BannerEntity>> getBanners();

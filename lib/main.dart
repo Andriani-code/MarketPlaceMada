@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:market_place_mada/core/theme/app_theme.dart';
 import 'package:market_place_mada/config/di/di.dart';
 import 'config/routes/app_router.dart';

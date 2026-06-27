@@ -1,6 +1,6 @@
-import '../entities/home_entities.dart';
-import '../../../shared/models/product_model.dart';
-import '../repositories/home_repository.dart';
+import 'package:market_place_mada/features/home/domain/entities/home_entities.dart';
+import 'package:market_place_mada/shared/models/product_model.dart';
+import 'package:market_place_mada/features/home/domain/repositories/home_repository.dart';
 
 class GetHomeDataUseCase {
   final HomeRepository _repository;

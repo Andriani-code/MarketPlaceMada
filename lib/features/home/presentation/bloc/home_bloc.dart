@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../domain/entities/home_entities.dart';
-import '../domain/usecases/get_home_data_usecase.dart';
-import '../../../shared/models/product_model.dart';
+import 'package:market_place_mada/features/home/domain/entities/home_entities.dart';
+import 'package:market_place_mada/features/home/domain/usecases/get_home_data_usecase.dart';
+import 'package:market_place_mada/shared/models/product_model.dart';
 
 // States
 abstract class HomeState {}
