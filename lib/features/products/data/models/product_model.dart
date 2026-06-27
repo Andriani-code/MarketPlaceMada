@@ -29,4 +29,7 @@ class ProductModel extends Product with EquatableMixin {
       'stock': stock,
     };
   }
+
+  @override
+  List<Object?> get props => [id, nom, description, prix, stock];
 }
