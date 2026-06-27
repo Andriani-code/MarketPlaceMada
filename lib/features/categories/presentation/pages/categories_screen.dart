@@ -6,6 +6,9 @@ import '../bloc/categories_bloc.dart';
 import '../bloc/categories_event.dart';
 import '../bloc/categories_state.dart';
 import '../widgets/category_tile.dart';
+import '../../auth/presentation/bloc/auth_bloc.dart';
+import '../../auth/presentation/bloc/auth_state.dart';
+import '../../auth/presentation/widgets/auth_modal.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -24,10 +27,25 @@ class CategoriesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final authStatus = context.select((AuthBloc bloc) => bloc.state.status);
+
+    void onNavTap(int index) {
+      if (index == 0) {
+        // Navigate to Home
+      } else if (index == 4 || index == 3) {
+        if (authStatus == AuthStatus.authenticated) {
+          // Navigate to Profile or Cart
+        } else {
+          showAuthModal(context);
+        }
+      }
+    }
+
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<CategoriesBloc, CategoriesState>(
           builder: (context, state) {
+            // ... (rest of the build method)
             if (state is CategoriesLoading) {
               return const Center(child: CircularProgressIndicator());
             } else if (state is CategoriesLoaded) {
@@ -55,12 +73,12 @@ class CategoriesView extends StatelessWidget {
       ),
       bottomNavigationBar: AppNavigation(
         currentIndex: 1,
-        onTap: (index) {}, // Handle navigation
-        cartCount: 0, // Should be managed by a CartBloc/Provider
+        onTap: onNavTap,
+        cartCount: 0,
       ),
     );
   }
-
+  
   Widget _buildAppBar(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -81,7 +99,7 @@ class CategoriesView extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2),
           itemCount: categories.length,
-          itemBuilder: (context, index) => CategoryTile(category: categories[index]),
+          itemBuilder: (context, index) => CategoryTile(category: categories[index], onTap: (){}),
         ),
       ],
     );
@@ -96,7 +114,7 @@ class CategoriesView extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2),
           itemCount: categories.length,
-          itemBuilder: (context, index) => CategoryTile(category: categories[index]),
+          itemBuilder: (context, index) => CategoryTile(category: categories[index], onTap: (){}),
         ),
       ],
     );
