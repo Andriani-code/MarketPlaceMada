@@ -27,7 +27,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onSignUp(AuthSignUpRequested event, Emitter<AuthState> emit) async {
     emit(state.copyWith(status: AuthStatus.authenticating));
     try {
-      await _signUpUseCase.call(event.email, event.password, event.nom, event.prenom);
+      await _signUpUseCase.call(
+        event.email,
+        event.password,
+        event.nom,
+        event.prenom,
+        event.role,
+      );
       emit(state.copyWith(status: AuthStatus.authenticated));
     } catch (e) {
       emit(state.copyWith(status: AuthStatus.failure, errorMessage: e.toString()));
