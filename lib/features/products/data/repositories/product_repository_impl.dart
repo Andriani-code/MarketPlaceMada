@@ -10,10 +10,10 @@ class ProductRepository {
     final models = await _remoteDataSource.getProducts();
     return models.map((m) => Product(
       id: m.id,
-      name: m.name,
+      nom: m.nom,
       description: m.description,
-      price: m.price,
-      imageUrl: m.imageUrl,
+      prix: m.prix,
+      stock: m.stock,
     )).toList();
   }
 }
