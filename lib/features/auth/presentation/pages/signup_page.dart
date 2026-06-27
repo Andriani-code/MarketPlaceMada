@@ -2,12 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:market_place_mada/config/di/di.dart';
+import 'package:market_place_mada/features/auth/data/enums/user_role.dart';
 import 'package:market_place_mada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:market_place_mada/features/auth/presentation/bloc/auth_event.dart';
 import 'package:market_place_mada/features/auth/presentation/bloc/auth_state.dart';
 
-class SignupPage extends StatelessWidget {
+class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
+
+  @override
+  State<SignupPage> createState() => _SignupPageState();
+}
+
+class _SignupPageState extends State<SignupPage> {
+  final TextEditingController nomController = TextEditingController();
+  final TextEditingController prenomController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  UserRole selectedRole = UserRole.client;
 
   @override
   Widget build(BuildContext context) {
@@ -24,76 +36,35 @@ class SignupPage extends StatelessWidget {
           }
         },
         builder: (context, state) {
-          final TextEditingController nameController = TextEditingController();
-          final TextEditingController emailController = TextEditingController();
-          final TextEditingController passwordController = TextEditingController();
-
           return Scaffold(
             appBar: AppBar(title: const Text('Inscription')),
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(24.0),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 40),
-                  const Text(
-                    'Créez votre compte',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center,
+                  TextField(controller: nomController, decoration: const InputDecoration(labelText: 'Nom')),
+                  TextField(controller: prenomController, decoration: const InputDecoration(labelText: 'Prénom')),
+                  DropdownButtonFormField<UserRole>(
+                    value: selectedRole,
+                    items: UserRole.values
+                        .where((r) => r != UserRole.admin)
+                        .map((r) => DropdownMenuItem(value: r, child: Text(r.name.toUpperCase())))
+                        .toList(),
+                    onChanged: (v) => setState(() => selectedRole = v!),
                   ),
-                  const SizedBox(height: 30),
-                  TextField(
-                    controller: nameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nom complet',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.person),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: emailController,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.email),
-                    ),
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: passwordController,
-                    decoration: const InputDecoration(
-                      labelText: 'Mot de passe',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.lock),
-                    ),
-                    obscureText: true,
-                  ),
-                  const SizedBox(height: 30),
+                  TextField(controller: emailController, decoration: const InputDecoration(labelText: 'Email')),
+                  TextField(controller: passwordController, decoration: const InputDecoration(labelText: 'Mot de passe'), obscureText: true),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 15),
+                    onPressed: () => context.read<AuthBloc>().add(
+                      AuthSignUpRequested(
+                        email: emailController.text.trim(),
+                        password: passwordController.text.trim(),
+                        nom: nomController.text.trim(),
+                        prenom: prenomController.text.trim(),
+                        role: selectedRole,
+                      ),
                     ),
-                    onPressed: state.status == AuthStatus.authenticating
-                        ? null
-                        : () {
-                            context.read<AuthBloc>().add(
-                                  AuthSignUpRequested(
-                                    email: emailController.text.trim(),
-                                    password: passwordController.text.trim(),
-                                    name: nameController.text.trim(),
-                                  ),
-                                );
-                          },
-                    child: state.status == AuthStatus.authenticating
-                        ? const CircularProgressIndicator()
-                        : const Text("S'inscrire", style: TextStyle(fontSize: 18)),
-                  ),
-                  TextButton(
-                    onPressed: () => context.push('/login'),
-                    child: const Text("Déjà un compte ? Se connecter"),
+                    child: const Text("S'inscrire"),
                   ),
                 ],
               ),
