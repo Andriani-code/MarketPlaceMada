@@ -3,12 +3,18 @@ import 'package:equatable/equatable.dart';
 
 class ProductModel extends Product with EquatableMixin {
   const ProductModel({
-    required super.id,
-    required super.nom,
-    super.description,
-    required super.prix,
-    required super.stock,
-  });
+    required int id,
+    required String nom,
+    String? description,
+    required double prix,
+    required int stock,
+  }) : super(
+          id: id,
+          nom: nom,
+          description: description,
+          prix: prix,
+          stock: stock,
+        );
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
