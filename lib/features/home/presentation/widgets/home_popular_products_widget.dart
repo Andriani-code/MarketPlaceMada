@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/models/product_model.dart';
+import '../../../../shared/widgets/custom_image_widget.dart';
 
 class HomePopularProductsWidget extends StatelessWidget {
   final List<ProductModel> products;
@@ -33,7 +34,15 @@ class HomePopularProductsWidget extends StatelessWidget {
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
                 child: Column(
                   children: [
-                    Expanded(child: Container(color: Colors.grey[200])),
+                    Expanded(
+                      child: CustomImageWidget(
+                        // Assuming product might have images in the future,
+                        // for now use a placeholder as no imageUrl is in ProductModel.
+                        imageUrl: null, 
+                        fit: BoxFit.cover,
+                        radius: const BorderRadius.vertical(top: Radius.circular(12)),
+                      ),
+                    ),
                     Text(product.nom, style: const TextStyle(fontWeight: FontWeight.bold)),
                     Text('${product.prix} Ar', style: const TextStyle(color: AppColors.primary)),
                   ],
