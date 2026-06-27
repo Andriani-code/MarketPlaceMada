@@ -1,12 +1,23 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:market_place_mada/shared/repositories/auth_repository.dart';
+import '../domain/usecases/sign_up_usecase.dart';
+import '../domain/usecases/sign_in_usecase.dart';
+import '../domain/usecases/sign_out_usecase.dart';
+import '../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  final SignUpUseCase _signUpUseCase;
+  final SignInUseCase _signInUseCase;
+  final SignOutUseCase _signOutUseCase;
   final AuthRepository _authRepository;
 
-  AuthBloc(this._authRepository) : super(AuthState()) {
+  AuthBloc(
+    this._signUpUseCase,
+    this._signInUseCase,
+    this._signOutUseCase,
+    this._authRepository,
+  ) : super(AuthState()) {
     on<AuthSignUpRequested>(_onSignUp);
     on<AuthSignInRequested>(_onSignIn);
     on<AuthSignOutRequested>(_onSignOut);
@@ -16,7 +27,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onSignUp(AuthSignUpRequested event, Emitter<AuthState> emit) async {
     emit(state.copyWith(status: AuthStatus.authenticating));
     try {
-      await _authRepository.signUp(event.email, event.password);
+      await _signUpUseCase.call(event.email, event.password, event.name);
       emit(state.copyWith(status: AuthStatus.authenticated));
     } catch (e) {
       emit(state.copyWith(status: AuthStatus.failure, errorMessage: e.toString()));
@@ -26,7 +37,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onSignIn(AuthSignInRequested event, Emitter<AuthState> emit) async {
     emit(state.copyWith(status: AuthStatus.authenticating));
     try {
-      await _authRepository.signIn(event.email, event.password);
+      await _signInUseCase.call(event.email, event.password);
       emit(state.copyWith(status: AuthStatus.authenticated));
     } catch (e) {
       emit(state.copyWith(status: AuthStatus.failure, errorMessage: e.toString()));
@@ -35,7 +46,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onSignOut(AuthSignOutRequested event, Emitter<AuthState> emit) async {
     try {
-      await _authRepository.signOut();
+      await _signOutUseCase.call();
       emit(state.copyWith(status: AuthStatus.unauthenticated));
     } catch (e) {
       emit(state.copyWith(status: AuthStatus.failure, errorMessage: e.toString()));

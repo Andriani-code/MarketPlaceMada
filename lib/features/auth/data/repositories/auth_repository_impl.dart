@@ -1,0 +1,30 @@
+import '../data/datasources/auth_remote_data_source.dart';
+import '../domain/repositories/auth_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class AuthRepositoryImpl implements AuthRepository {
+  final AuthRemoteDataSource _remoteDataSource;
+
+  AuthRepositoryImpl(this._remoteDataSource);
+
+  @override
+  Future<AuthResponse> signUp(String email, String password, String name) {
+    return _remoteDataSource.signUp(email, password, name);
+  }
+
+  @override
+  Future<AuthResponse> signIn(String email, String password) {
+    return _remoteDataSource.signIn(email, password);
+  }
+
+  @override
+  Future<void> signOut() {
+    return _remoteDataSource.signOut();
+  }
+
+  @override
+  User? get currentUser => _remoteDataSource.currentUser;
+
+  @override
+  Stream<AuthState> get authStateChanges => _remoteDataSource.authStateChanges;
+}
