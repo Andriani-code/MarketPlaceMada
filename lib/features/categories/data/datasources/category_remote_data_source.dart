@@ -7,6 +7,7 @@ class CategoryRemoteDataSource {
   CategoryRemoteDataSource(this._supabaseService);
 
   Future<List<CategoryModel>> getCategories() async {
+    // Supabase client call: select * from categories
     final response = await _supabaseService.fetchAll('categories');
     return response.map((e) => CategoryModel.fromJson(e)).toList();
   }

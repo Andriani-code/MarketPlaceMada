@@ -12,14 +12,15 @@ import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/usecases/get_home_data_usecase.dart';
 import '../../features/home/presentation/bloc/home_bloc.dart';
+import '../../features/categories/data/datasources/category_remote_data_source.dart';
+import '../../features/categories/data/repositories/category_repository_impl.dart';
+import '../../features/categories/presentation/bloc/categories_bloc.dart';
 import '../../features/cart/data/datasources/cart_remote_data_source.dart';
 import '../../features/cart/data/repositories/cart_repository_impl.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
 import '../../features/products/data/datasources/product_remote_data_source.dart';
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/presentation/bloc/products_bloc.dart';
-import '../../features/categories/data/repositories/category_repository_impl.dart';
-import '../../features/categories/presentation/bloc/categories_bloc.dart';
 
 final sl = GetIt.instance;
 
