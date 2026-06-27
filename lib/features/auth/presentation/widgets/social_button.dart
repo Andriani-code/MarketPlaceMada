@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class SocialButton extends StatelessWidget {
   final String text;
-  final String iconPath; // En supposant que vous ayez les logos dans assets
+  final String iconPath;
   final VoidCallback onPressed;
 
   const SocialButton({
@@ -14,14 +14,24 @@ class SocialButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onPressed,
-      icon: Image.asset(iconPath, height: 24),
-      label: Text(text, style: const TextStyle(color: Colors.black)),
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: 320,  // Le bouton fera AU MOINS 180px de large
+        maxWidth: 400,  // Le bouton fera AU MAXIMUM 320px de large
+        minHeight: 48,  // Le bouton fera AU MOINS 48px de haut
+      ),
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Image.asset(iconPath, height: 24),
+        label: Text(text, style: const TextStyle(color: Colors.black)),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
       ),
     );
   }
+
+
+
 }
