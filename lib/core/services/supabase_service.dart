@@ -46,6 +46,14 @@ class SupabaseService {
   // DATABASE CORE METHODS
   // =========================
 
+  Future<void> createUserProfile(Map<String, dynamic> userData) async {
+    try {
+      await _client.from('utilisateurs').insert(userData);
+    } catch (e) {
+      throw Exception('Erreur création profil utilisateur: $e');
+    }
+  }
+
   Future<List<Map<String, dynamic>>> fetchAll(String table) async {
     try {
       final data = await _client.from(table).select();

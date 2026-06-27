@@ -8,8 +8,8 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<AuthResponse> signUp(String email, String password, String name) {
-    return _remoteDataSource.signUp(email, password, name);
+  Future<AuthResponse> signUp(String email, String password, String nom, String prenom) {
+    return _remoteDataSource.signUp(email, password, nom, prenom);
   }
 
   @override

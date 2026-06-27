@@ -6,7 +6,7 @@ class SignUpUseCase {
 
   SignUpUseCase(this.repository);
 
-  Future<AuthResponse> call(String email, String password, String name) {
-    return repository.signUp(email, password, name);
+  Future<AuthResponse> call(String email, String password, String nom, String prenom) {
+    return repository.signUp(email, password, nom, prenom);
   }
 }
