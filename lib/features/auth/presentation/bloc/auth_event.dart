@@ -1,3 +1,5 @@
+import '../../auth/data/enums/user_role.dart';
+
 abstract class AuthEvent {}
 
 class AuthSignUpRequested extends AuthEvent {
@@ -5,8 +7,15 @@ class AuthSignUpRequested extends AuthEvent {
   final String password;
   final String nom;
   final String prenom;
+  final UserRole role;
 
-  AuthSignUpRequested({required this.email, required this.password, required this.nom, required this.prenom});
+  AuthSignUpRequested({
+    required this.email,
+    required this.password,
+    required this.nom,
+    required this.prenom,
+    required this.role,
+  });
 }
 
 class AuthSignInRequested extends AuthEvent {

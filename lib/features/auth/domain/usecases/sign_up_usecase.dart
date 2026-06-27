@@ -1,4 +1,5 @@
 import '../repositories/auth_repository.dart';
+import '../../auth/data/enums/user_role.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SignUpUseCase {
@@ -6,7 +7,7 @@ class SignUpUseCase {
 
   SignUpUseCase(this.repository);
 
-  Future<AuthResponse> call(String email, String password, String nom, String prenom) {
-    return repository.signUp(email, password, nom, prenom);
+  Future<AuthResponse> call(String email, String password, String nom, String prenom, UserRole role) {
+    return repository.signUp(email, password, nom, prenom, role);
   }
 }
