@@ -3,82 +3,126 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class SupabaseService {
   final SupabaseClient _client = Supabase.instance.client;
 
-  //AUTHENTICATION
+  // =========================
+  // AUTHENTICATION
+  // =========================
+
   Future<AuthResponse> signUp(String email, String password) async {
-    return await _client.auth.signUp(email: email, password: password);
+    try {
+      return await _client.auth.signUp(
+        email: email,
+        password: password,
+      );
+    } catch (e) {
+      throw Exception('SignUp failed: $e');
+    }
   }
 
   Future<AuthResponse> signIn(String email, String password) async {
-    return await _client.auth.signInWithPassword(
-      email: email,
-      password: password,
-    );
+    try {
+      return await _client.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+    } catch (e) {
+      throw Exception('SignIn failed: $e');
+    }
   }
 
   Future<void> signOut() async {
-    await _client.auth.signOut();
+    try {
+      await _client.auth.signOut();
+    } catch (e) {
+      throw Exception('SignOut failed: $e');
+    }
   }
 
   User? get currentUser => _client.auth.currentUser;
 
-  Stream<AuthState> get authStateChanges => _client.auth.onAuthStateChange;
+  Stream<AuthState> get authStateChanges =>
+      _client.auth.onAuthStateChange;
 
-  //METHODE GENERIQUE POUR LA BASE DES DONNEES
-
-  //getAll
+  // =========================
+  // DATABASE CORE METHODS
+  // =========================
 
   Future<List<Map<String, dynamic>>> fetchAll(String table) async {
-    final data = await _client.from(table).select();
-    return List<Map<String, dynamic>>.from(data);
+    try {
+      final data = await _client.from(table).select();
+      return List<Map<String, dynamic>>.from(data);
+    } catch (e) {
+      throw Exception('FetchAll failed on $table: $e');
+    }
   }
-
-  //de l'id
 
   Future<Map<String, dynamic>> fetchById(
-    String table,
-    String column,
-    dynamic value,
-  ) async {
-    final data = await _client.from(table).select().eq(column, value).single();
+      String table,
+      String column,
+      dynamic value,
+      ) async {
+    try {
+      final data = await _client
+          .from(table)
+          .select()
+          .eq(column, value)
+          .single();
 
-    return data;
+      return Map<String, dynamic>.from(data);
+    } catch (e) {
+      throw Exception('FetchById failed on $table: $e');
+    }
   }
-
-  //insertion
 
   Future<List<Map<String, dynamic>>> insert(
-    String table,
-    Map<String, dynamic> data,
-  ) async {
-    final response = await _client.from(table).insert(data).select();
-    return response;
-  }
+      String table,
+      Map<String, dynamic> data,
+      ) async {
+    try {
+      final response = await _client
+          .from(table)
+          .insert(data)
+          .select();
 
-  //mise a jour
+      return List<Map<String, dynamic>>.from(response);
+    } catch (e) {
+      throw Exception('Insert failed on $table: $e');
+    }
+  }
 
   Future<List<Map<String, dynamic>>> update(
-    String table,
-    Map<String, dynamic> data,
-    String column,
-    dynamic value,
-  ) async {
-    final response = await _client
-        .from(table)
-        .update(data)
-        .eq(column, value)
-        .select();
-    return response;
+      String table,
+      Map<String, dynamic> data,
+      String column,
+      dynamic value,
+      ) async {
+    try {
+      final response = await _client
+          .from(table)
+          .update(data)
+          .eq(column, value)
+          .select();
+
+      return List<Map<String, dynamic>>.from(response);
+    } catch (e) {
+      throw Exception('Update failed on $table: $e');
+    }
   }
 
-  //Suppression
+  Future<bool> delete(
+      String table,
+      String column,
+      dynamic value,
+      ) async {
+    try {
+      final response = await _client
+          .from(table)
+          .delete()
+          .eq(column, value)
+          .select();
 
-  Future<bool> delete(String table, String column, String value) async {
-    final response = await _client
-        .from(table)
-        .delete()
-        .eq(column, value)
-        .select();
-
-    return response.isNotEmpty;
+      return response.isNotEmpty;
+    } catch (e) {
+      throw Exception('Delete failed on $table: $e');
+    }
   }
 }

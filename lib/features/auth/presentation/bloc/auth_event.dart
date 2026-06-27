@@ -1,12 +1,20 @@
 abstract class AuthEvent {}
 
-class LoginRequested extends AuthEvent {
+class AuthSignUpRequested extends AuthEvent {
+  final String email;
+  final String password;
+  final String name;
+
+  AuthSignUpRequested({required this.email, required this.password, required this.name});
+}
+
+class AuthSignInRequested extends AuthEvent {
   final String email;
   final String password;
 
-  LoginRequested({required this.email, required this.password});
+  AuthSignInRequested({required this.email, required this.password});
 }
 
-class LogoutRequested extends AuthEvent{}
+class AuthSignOutRequested extends AuthEvent {}
 
-class CheckAuthStatus extends AuthEvent{}
+class AuthCheckStatusRequested extends AuthEvent {}

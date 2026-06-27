@@ -12,16 +12,4 @@ class ProductImageModel {
       ordre: json['ordre'],
     );
   }
-
-  Map<String, dynamic> toJson() {
-    return {'id_image': id, 'image_url': url, 'ordre': ordre};
-  }
-
-  ProductImageModel copyWith({int? id, String? url, int? ordre}) {
-    return ProductImageModel(
-      id: id ?? this.id,
-      url: url ?? this.url,
-      ordre: ordre ?? this.ordre,
-    );
-  }
 }
