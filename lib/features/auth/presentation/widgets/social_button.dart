@@ -16,8 +16,8 @@ class SocialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: const BoxConstraints(
-        minWidth: 320,  // Le bouton fera AU MOINS 180px de large
-        maxWidth: 400,  // Le bouton fera AU MAXIMUM 320px de large
+        minWidth: 400,  // Le bouton fera AU MOINS 180px de large
+        maxWidth: 450,  // Le bouton fera AU MAXIMUM 320px de large
         minHeight: 48,  // Le bouton fera AU MOINS 48px de haut
       ),
       child: OutlinedButton.icon(
