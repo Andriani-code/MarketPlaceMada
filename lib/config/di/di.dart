@@ -15,6 +15,9 @@ import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/cart/data/datasources/cart_remote_data_source.dart';
 import '../../features/cart/data/repositories/cart_repository_impl.dart';
 import '../../features/cart/presentation/bloc/cart_bloc.dart';
+import '../../features/products/data/datasources/product_remote_data_source.dart';
+import '../../features/products/data/repositories/product_repository_impl.dart';
+import '../../features/products/presentation/bloc/products_bloc.dart';
 import '../../features/categories/data/repositories/category_repository_impl.dart';
 import '../../features/categories/presentation/bloc/categories_bloc.dart';
 
@@ -54,9 +57,14 @@ Future<void> init() async {
   sl.registerLazySingleton<CartRemoteDataSource>(() => CartRemoteDataSource(sl()));
   sl.registerLazySingleton<CartRepository>(() => CartRepository(sl()));
 
+  // Products Feature
+  sl.registerLazySingleton<ProductRemoteDataSource>(() => ProductRemoteDataSource(sl()));
+  sl.registerLazySingleton<ProductRepository>(() => ProductRepository(sl()));
+
   // Blocs
   sl.registerFactory(() => AuthBloc(sl(), sl(), sl(), sl()));
   sl.registerFactory(() => HomeBloc(sl()));
   sl.registerFactory(() => CategoriesBloc(sl()));
   sl.registerFactory(() => CartBloc(sl()));
+  sl.registerFactory(() => ProductsBloc(sl()));
 }
