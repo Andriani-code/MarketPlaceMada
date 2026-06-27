@@ -6,7 +6,7 @@ class CartRepository {
 
   CartRepository(this._remoteDataSource);
 
-  Future<List<CartItem>> getCartItems() async {
-    return await _remoteDataSource.getCartItems();
+  Future<List<CartItem>> getCartItems(String userId) async {
+    return await _remoteDataSource.getCartItems(userId);
   }
 }

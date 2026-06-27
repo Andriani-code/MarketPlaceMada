@@ -1,4 +1,4 @@
-import '../../../core/services/supabase_service.dart';
+import '../../../../core/services/supabase_service.dart';
 import '../models/category_model.dart';
 
 class CategoryRemoteDataSource {
