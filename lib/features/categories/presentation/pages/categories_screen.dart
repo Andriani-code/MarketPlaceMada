@@ -6,9 +6,11 @@ import '../bloc/categories_bloc.dart';
 import '../bloc/categories_event.dart';
 import '../bloc/categories_state.dart';
 import '../widgets/category_tile.dart';
-import '../../auth/presentation/bloc/auth_bloc.dart';
-import '../../auth/presentation/bloc/auth_state.dart';
-import '../../auth/presentation/widgets/auth_modal.dart';
+
+// Using absolute imports based on the project root
+import 'package:market_place_mada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:market_place_mada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:market_place_mada/features/auth/presentation/widgets/auth_modal.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
