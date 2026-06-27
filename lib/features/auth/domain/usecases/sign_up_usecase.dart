@@ -1,5 +1,5 @@
 import '../repositories/auth_repository.dart';
-import '../../auth/data/enums/user_role.dart';
+import 'package:market_place_mada/features/auth/data/enums/user_role.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SignUpUseCase {

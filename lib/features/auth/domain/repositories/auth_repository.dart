@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../auth/data/enums/user_role.dart';
+import 'package:market_place_mada/features/auth/data/enums/user_role.dart';
 
 abstract class AuthRepository {
   Future<AuthResponse> signUp(String email, String password, String nom, String prenom, UserRole role);

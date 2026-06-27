@@ -1,4 +1,4 @@
-import '../../auth/data/enums/user_role.dart';
+import 'package:market_place_mada/features/auth/data/enums/user_role.dart';
 
 abstract class AuthEvent {}
 
