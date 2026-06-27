@@ -7,8 +7,11 @@ import '../../features/auth/domain/usecases/sign_in_usecase.dart';
 import '../../features/auth/domain/usecases/sign_up_usecase.dart';
 import '../../features/auth/domain/usecases/sign_out_usecase.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
-
-// ... other imports
+import '../../features/home/data/datasources/home_remote_data_source.dart';
+import '../../features/home/domain/repositories/home_repository.dart';
+import '../../features/home/data/repositories/home_repository_impl.dart';
+import '../../features/home/domain/usecases/get_home_data_usecase.dart';
+import '../../features/home/presentation/bloc/home_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -29,6 +32,16 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SignUpUseCase(sl()));
   sl.registerLazySingleton(() => SignOutUseCase(sl()));
 
+  // Home Feature
+  sl.registerLazySingleton<HomeRemoteDataSource>(
+    () => HomeRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<HomeRepository>(
+    () => HomeRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetHomeDataUseCase(sl()));
+
   // Blocs
   sl.registerFactory(() => AuthBloc(sl(), sl(), sl(), sl()));
+  sl.registerFactory(() => HomeBloc(sl()));
 }
