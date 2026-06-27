@@ -27,7 +27,9 @@ class CategoriesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authStatus = context.select((AuthBloc bloc) => bloc.state.status);
+    // Assuming AuthBloc is registered and provided correctly
+    final authBloc = BlocProvider.of<AuthBloc>(context);
+    final authStatus = authBloc.state.status;
 
     void onNavTap(int index) {
       if (index == 0) {
@@ -45,7 +47,6 @@ class CategoriesView extends StatelessWidget {
       body: SafeArea(
         child: BlocBuilder<CategoriesBloc, CategoriesState>(
           builder: (context, state) {
-            // ... (rest of the build method)
             if (state is CategoriesLoading) {
               return const Center(child: CircularProgressIndicator());
             } else if (state is CategoriesLoaded) {
