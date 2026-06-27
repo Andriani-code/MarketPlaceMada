@@ -1,5 +1,5 @@
-import '../data/datasources/auth_remote_data_source.dart';
-import '../domain/repositories/auth_repository.dart';
+import 'package:market_place_mada/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:market_place_mada/features/auth/domain/repositories/auth_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthRepositoryImpl implements AuthRepository {

@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../domain/usecases/sign_up_usecase.dart';
-import '../domain/usecases/sign_in_usecase.dart';
-import '../domain/usecases/sign_out_usecase.dart';
-import '../domain/repositories/auth_repository.dart';
+import 'package:market_place_mada/features/auth/domain/usecases/sign_up_usecase.dart';
+import 'package:market_place_mada/features/auth/domain/usecases/sign_in_usecase.dart';
+import 'package:market_place_mada/features/auth/domain/usecases/sign_out_usecase.dart';
+import 'package:market_place_mada/features/auth/domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
