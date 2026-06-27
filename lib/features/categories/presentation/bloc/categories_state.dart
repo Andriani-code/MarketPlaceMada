@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../../domain/entities/category_model.dart';
+import '../../domain/entities/category.dart';
 
 abstract class CategoriesState extends Equatable {
   const CategoriesState();
