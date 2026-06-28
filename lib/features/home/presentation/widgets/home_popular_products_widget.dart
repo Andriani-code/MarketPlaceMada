@@ -36,9 +36,7 @@ class HomePopularProductsWidget extends StatelessWidget {
                   children: [
                     Expanded(
                       child: CustomImageWidget(
-                        // Assuming product might have images in the future,
-                        // for now use a placeholder as no imageUrl is in ProductModel.
-                        imageUrl: null, 
+                        imageUrl: product.imageUrl, 
                         fit: BoxFit.cover,
                         radius: const BorderRadius.vertical(top: Radius.circular(12)),
                       ),

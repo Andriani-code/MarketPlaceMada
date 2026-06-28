@@ -54,9 +54,15 @@ class SupabaseService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> fetchAll(String table) async {
+  Future<List<Map<String, dynamic>>> fetchAll(
+    String table, {
+    String? select,
+  }) async {
     try {
-      final data = await _client.from(table).select();
+      final query = _client.from(table);
+      final data = select != null 
+          ? await query.select(select) 
+          : await query.select();
       return List<Map<String, dynamic>>.from(data);
     } catch (e) {
       throw Exception('FetchAll failed on $table: $e');

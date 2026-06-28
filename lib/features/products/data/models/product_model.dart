@@ -7,12 +7,14 @@ class ProductModel extends Product {
     String? description,
     required double prix,
     required int stock,
+    String? imageUrl,
   }) : super(
           id: id,
           nom: nom,
           description: description,
           prix: prix,
           stock: stock,
+          imageUrl: imageUrl,
         );
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
@@ -22,6 +24,7 @@ class ProductModel extends Product {
       description: json['description'] as String?,
       prix: (json['prix'] as num).toDouble(),
       stock: json['stock'] as int,
+      imageUrl: json['image_url'] as String?,
     );
   }
 
@@ -32,6 +35,7 @@ class ProductModel extends Product {
       'description': description,
       'prix': prix,
       'stock': stock,
+      'image_url': imageUrl,
     };
   }
 }

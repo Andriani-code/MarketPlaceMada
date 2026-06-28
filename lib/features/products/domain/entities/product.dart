@@ -6,6 +6,7 @@ class Product extends Equatable {
   final String? description;
   final double prix;
   final int stock;
+  final String? imageUrl;
 
   const Product({
     required this.id,
@@ -13,8 +14,9 @@ class Product extends Equatable {
     this.description,
     required this.prix,
     required this.stock,
+    this.imageUrl,
   });
 
   @override
-  List<Object?> get props => [id, nom, description, prix, stock];
+  List<Object?> get props => [id, nom, description, prix, stock, imageUrl];
 }
