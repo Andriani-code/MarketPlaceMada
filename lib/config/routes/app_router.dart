@@ -10,6 +10,7 @@ import 'package:market_place_mada/features/cart/presentation/pages/cart_screen.d
 import 'package:market_place_mada/features/favorites/presentation/pages/favorites_screen.dart';
 import 'package:market_place_mada/features/profile/presentation/pages/profile_screen.dart';
 import 'package:market_place_mada/features/categories/presentation/pages/categories_screen.dart';
+import 'package:market_place_mada/shared/widgets/main_layout.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -33,10 +34,6 @@ class AppRouter {
         builder: (context, state) => const SplashPage(),
       ),
       GoRoute(
-        path: '/',
-        builder: (context, state) => const HomeScreen(),
-      ),
-      GoRoute(
         path: '/login',
         builder: (context, state) => const LoginPage(),
       ),
@@ -44,22 +41,34 @@ class AppRouter {
         path: '/signup',
         builder: (context, state) => const SignupPage(),
       ),
-      GoRoute(
-        path: '/categories',
-        builder: (context, state) => const CategoriesScreen(),
-      ),
-      GoRoute(
-        path: '/favorites',
-        builder: (context, state) => const FavoritesScreen(),
-      ),
-      GoRoute(
-        path: '/cart',
-        builder: (context, state) => const CartScreen(),
-      ),
-      GoRoute(
-        path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
+      ShellRoute(
+        builder: (context, state, child) {
+          return MainLayout(child: child);
+        },
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: '/categories',
+            builder: (context, state) => const CategoriesScreen(),
+          ),
+          GoRoute(
+            path: '/favorites',
+            builder: (context, state) => const FavoritesScreen(),
+          ),
+          GoRoute(
+            path: '/cart',
+            builder: (context, state) => const CartScreen(),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
+          ),
+        ],
       ),
     ],
+
   );
 }

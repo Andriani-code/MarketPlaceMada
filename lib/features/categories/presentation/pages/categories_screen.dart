@@ -73,11 +73,7 @@ class CategoriesView extends StatelessWidget {
           },
         ),
       ),
-      bottomNavigationBar: AppNavigation(
-        currentIndex: 1,
-        onTap: onNavTap,
-        cartCount: 0,
-      ),
+      bottomNavigationBar: null,
     );
   }
   

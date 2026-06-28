@@ -45,19 +45,7 @@ class HomeScreen extends StatelessWidget {
             return const SizedBox();
           },
         ),
-        bottomNavigationBar: AppNavigation(
-          currentIndex: 0,
-          onTap: (index) {
-            // Navigation logic based on index
-            switch (index) {
-              case 0: break; // Already here
-              case 1: context.go('/categories'); break;
-              case 2: context.go('/favorites'); break;
-              case 3: context.go('/cart'); break;
-              case 4: context.go('/profile'); break;
-            }
-          },
-        ),
+        bottomNavigationBar: null,
       ),
     );
   }
