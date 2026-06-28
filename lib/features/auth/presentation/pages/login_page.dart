@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:marketplacemada/features/auth/presentation/widgets/social_login_button.dart';
+import 'package:marketplacemada/features/auth/presentation/widgets/credential_row.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,7 +17,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  final bool _isLoading = false; // Corrigé en final pour éliminer l'avertissement de non utilisé si non implémenté
+  bool _isLoading = false;
 
   late AnimationController _logoController;
   late Animation<double> _logoScale;
@@ -71,11 +73,11 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
 
   void _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
-    // _isLoading = true; // Décommenter lors de l'implémentation
+    setState(() => _isLoading = true);
     await Future.delayed(const Duration(milliseconds: 1200));
-    // _isLoading = false;
+    setState(() => _isLoading = false);
     if (mounted) {
-      Navigator.pushReplacementNamed(context, AppRoutes.homeScreen); // Utilisation de Navigator
+      Navigator.pushReplacementNamed(context, AppRoutes.homeScreen);
     }
   }
 
@@ -85,20 +87,15 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     final isTablet = size.width >= 600;
 
     return Scaffold(
-      backgroundColor: Colors.white, // Simplifié, AppTheme a probablement un background
+      backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Decorative leaf background
           Positioned(
             right: -40,
             bottom: 80,
             child: Opacity(
               opacity: 0.08,
-              child: Icon(
-                Icons.eco_rounded,
-                size: 280,
-                color: AppTheme.primary,
-              ),
+              child: Icon(Icons.eco_rounded, size: 280, color: AppTheme.primary),
             ),
           ),
           Positioned(
@@ -106,11 +103,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
             top: 120,
             child: Opacity(
               opacity: 0.06,
-              child: Icon(
-                Icons.local_florist_rounded,
-                size: 200,
-                color: AppTheme.accent,
-              ),
+              child: Icon(Icons.local_florist_rounded, size: 200, color: AppTheme.accent),
             ),
           ),
           SafeArea(
@@ -151,23 +144,21 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 24),
-        // Logo
         FadeTransition(
-        opacity: _logoFade,
-        child: ScaleTransition(
-          scale: _logoScale,
-          child: Center(
-            child: CustomImageWidget(
-              imageUrl: 'assets/images/img_app_logo.svg',
-              height: 90,
-              width: 90,
-              fit: BoxFit.contain,
+          opacity: _logoFade,
+          child: ScaleTransition(
+            scale: _logoScale,
+            child: Center(
+              child: CustomImageWidget(
+                imageUrl: 'assets/images/img_app_logo.svg',
+                height: 90,
+                width: 90,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
         ),
-        ),
         const SizedBox(height: 40),
-        // Form content
         SlideTransition(
           position: _formSlide,
           child: FadeTransition(
@@ -178,13 +169,13 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SocialLoginButton(
-                    logoAsset: 'assets/images/no-image.jpg', // Placeholder
+                    logoAsset: 'assets/logos/google_logo.png',
                     label: 'Continuer avec Google',
                     onTap: () {},
                   ),
                   const SizedBox(height: 12),
                   SocialLoginButton(
-                    logoAsset: 'assets/images/no-image.jpg', // Placeholder
+                    logoAsset: 'assets/logos/facebook_logo.png',
                     label: 'Continuer avec Facebook',
                     onTap: () {},
                   ),
@@ -196,30 +187,80 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'ou',
-                          style: GoogleFonts.dmSans(fontSize: 14, color: Colors.grey.shade500),
+                          style: GoogleFonts.dmSans(fontSize: 14, color: Colors.grey.shade500, fontWeight: FontWeight.w400),
                         ),
                       ),
                       Expanded(child: Divider(color: Colors.grey.shade300, thickness: 1)),
                     ],
                   ),
                   const SizedBox(height: 24),
-                  // ... (Champs de formulaire restants identiques)
-                  // Note: J'abrège ici pour la concision, mais le code complet sera identique à votre proposition.
-                  Text('Email', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text('Email', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFF1A1A1A))),
                   const SizedBox(height: 8),
-                  TextFormField(controller: _emailController),
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: _inputDecoration('votre@email.com', Icons.mail_outline_rounded),
+                    validator: (v) => (v == null || !v.contains('@')) ? 'Email invalide' : null,
+                  ),
                   const SizedBox(height: 20),
-                  Text('Mot de passe', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text('Mot de passe', style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w600, color: const Color(0xFF1A1A1A))),
                   const SizedBox(height: 8),
-                  TextFormField(controller: _passwordController, obscureText: _obscurePassword),
+                  TextFormField(
+                    controller: _passwordController,
+                    obscureText: _obscurePassword,
+                    decoration: _inputDecoration('Votre mot de passe', Icons.lock_outline_rounded).copyWith(
+                      suffixIcon: IconButton(
+                        icon: Icon(_obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.grey.shade400, size: 20),
+                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                      ),
+                    ),
+                    validator: (v) => (v == null || v.length < 6) ? 'Minimum 6 caractères' : null,
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () {},
+                      child: Text('Mot de passe oublié ?', style: GoogleFonts.dmSans(fontSize: 13, color: AppTheme.primary)),
+                    ),
+                  ),
                   const SizedBox(height: 24),
-                  ElevatedButton(onPressed: _handleLogin, child: Text('Se connecter')),
+                  SizedBox(
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _handleLogin,
+                      style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                      child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : Text('Se connecter', style: GoogleFonts.dmSans(fontSize: 16, color: Colors.white)),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text("Vous n'avez pas de compte ? ", style: GoogleFonts.dmSans(fontSize: 14, color: Colors.grey.shade600)),
+                      GestureDetector(
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.signUpScreen),
+                        child: Text("S'inscrire", style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primary)),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  InputDecoration _inputDecoration(String hint, IconData icon) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(icon, color: Colors.grey.shade400, size: 20),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     );
   }
 }
