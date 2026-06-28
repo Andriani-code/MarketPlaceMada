@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
 
-import '../core/app_export.dart';
-import '../widgets/custom_error_widget.dart';
-import './routes/app_routes.dart';
+import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/shared/widgets/custom_error_widget.dart';
+import 'package:marketplacemada/app/router/app_router.dart';
+import 'package:marketplacemada/app/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
