@@ -153,18 +153,18 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
         const SizedBox(height: 24),
         // Logo
         FadeTransition(
-          opacity: _logoFade,
-          child: ScaleTransition(
-            scale: _logoScale,
-            child: Center(
-              child: Image.asset(
-                'assets/images/img_app_logo.svg', // Updated to project asset
-                height: 90,
-                width: 90,
-                fit: BoxFit.contain,
-              ),
+        opacity: _logoFade,
+        child: ScaleTransition(
+          scale: _logoScale,
+          child: Center(
+            child: CustomImageWidget(
+              imageUrl: 'assets/images/img_app_logo.svg',
+              height: 90,
+              width: 90,
+              fit: BoxFit.contain,
             ),
           ),
+        ),
         ),
         const SizedBox(height: 40),
         // Form content
