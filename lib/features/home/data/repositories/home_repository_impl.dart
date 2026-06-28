@@ -27,7 +27,9 @@ class HomeRepositoryImpl implements HomeRepository {
         .map((model) => CategoryEntity(
               id: model.id,
               nom: model.nom,
-              imageUrl: model.imageUrl,
+              iconName: model.iconName,
+              color: model.color,
+              bgColor: model.bgColor,
             ))
         .toList();
   }

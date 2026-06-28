@@ -2,13 +2,17 @@ class CategoryModel {
   final int id;
   final String nom;
   final String? description;
-  final String? imageUrl;
+  final String? iconName;
+  final String? color;
+  final String? bgColor;
 
   const CategoryModel({
     required this.id,
     required this.nom,
     this.description,
-    this.imageUrl,
+    this.iconName,
+    this.color,
+    this.bgColor,
   });
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
@@ -16,7 +20,9 @@ class CategoryModel {
       id: json['id_categorie'],
       nom: json['nom'],
       description: json['description'],
-      imageUrl: json['image_url'],
+      iconName: json['icon_name'],
+      color: json['color'],
+      bgColor: json['bg_color'],
     );
   }
 }

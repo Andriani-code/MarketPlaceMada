@@ -31,7 +31,26 @@ class HomeCategoriesWidget extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
                   children: [
-                    CircleAvatar(radius: 30, backgroundColor: AppColors.primaryLight),
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: cat.bgColor != null 
+                            ? Color(int.parse(cat.bgColor!.replaceFirst('#', '0xFF'))) 
+                            : AppColors.primaryLight,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: CustomIconWidget(
+                          iconName: cat.iconName ?? 'category',
+                          color: cat.color != null 
+                              ? Color(int.parse(cat.color!.replaceFirst('#', '0xFF'))) 
+                              : AppColors.primary,
+                          size: 30,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Text(cat.nom, style: const TextStyle(fontSize: 12)),
                   ],
                 ),
