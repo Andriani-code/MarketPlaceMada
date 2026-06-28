@@ -6,6 +6,10 @@ import 'package:market_place_mada/features/auth/presentation/pages/login_page.da
 import 'package:market_place_mada/features/auth/presentation/pages/signup_page.dart';
 import 'package:market_place_mada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:market_place_mada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:market_place_mada/features/cart/presentation/pages/cart_screen.dart';
+import 'package:market_place_mada/features/favorites/presentation/pages/favorites_screen.dart';
+import 'package:market_place_mada/features/profile/presentation/pages/profile_screen.dart';
+import 'package:market_place_mada/features/categories/presentation/pages/categories_screen.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -39,6 +43,22 @@ class AppRouter {
       GoRoute(
         path: '/signup',
         builder: (context, state) => const SignupPage(),
+      ),
+      GoRoute(
+        path: '/categories',
+        builder: (context, state) => const CategoriesScreen(),
+      ),
+      GoRoute(
+        path: '/favorites',
+        builder: (context, state) => const FavoritesScreen(),
+      ),
+      GoRoute(
+        path: '/cart',
+        builder: (context, state) => const CartScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
     ],
   );
