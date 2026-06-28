@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:marketplacemada/features/cart/presentation/pages/cart_screen.dart';
 import 'package:marketplacemada/features/home/presentation/pages/home_screen.dart';
@@ -23,16 +24,19 @@ class AppRoutes {
   static const String categoryDetailScreen = '/category-detail-screen';
   static const String notificationsScreen = '/notifications-screen';
 
-  static Map<String, WidgetBuilder> routes = {
-    initial: (context) => const HomeScreen(),
-    homeScreen: (context) => const HomeScreen(),
-    loginScreen: (context) => const LoginPage(),
-    signUpScreen: (context) => const SignUpPage(),
-    cartScreen: (context) => const CartScreen(),
-    profileScreen: (context) => const ProfileScreen(),
-    favoritesScreen: (context) => const FavoritesScreen(),
-    categoriesScreen: (context) => const CategoriesScreen(),
-    categoryDetailScreen: (context) => const CategoryDetailScreen(),
-    notificationsScreen: (context) => const NotificationsScreen(),
-  };
+  static final GoRouter router = GoRouter(
+    initialLocation: initial,
+    routes: [
+      GoRoute(path: initial, builder: (context, state) => const HomeScreen()),
+      GoRoute(path: homeScreen, builder: (context, state) => const HomeScreen()),
+      GoRoute(path: loginScreen, builder: (context, state) => const LoginPage()),
+      GoRoute(path: signUpScreen, builder: (context, state) => const SignUpPage()),
+      GoRoute(path: cartScreen, builder: (context, state) => const CartScreen()),
+      GoRoute(path: profileScreen, builder: (context, state) => const ProfileScreen()),
+      GoRoute(path: favoritesScreen, builder: (context, state) => const FavoritesScreen()),
+      GoRoute(path: categoriesScreen, builder: (context, state) => const CategoriesScreen()),
+      GoRoute(path: categoryDetailScreen, builder: (context, state) => const CategoryDetailScreen()),
+      GoRoute(path: notificationsScreen, builder: (context, state) => const NotificationsScreen()),
+    ],
+  );
 }
