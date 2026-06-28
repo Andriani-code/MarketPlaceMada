@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:market_place_mada/config/di/di.dart';
+import 'package:market_place_mada/shared/widgets/app_navigation.dart';
 import '../bloc/home_bloc.dart';
 import '../widgets/home_app_bar_widget.dart';
 import '../widgets/home_search_bar_widget.dart';
@@ -41,6 +43,19 @@ class HomeScreen extends StatelessWidget {
               return Center(child: Text(state.message));
             }
             return const SizedBox();
+          },
+        ),
+        bottomNavigationBar: AppNavigation(
+          currentIndex: 0,
+          onTap: (index) {
+            // Navigation logic based on index
+            switch (index) {
+              case 0: break; // Already here
+              case 1: context.go('/categories'); break;
+              case 2: context.go('/favorites'); break;
+              case 3: context.go('/cart'); break;
+              case 4: context.go('/profile'); break;
+            }
           },
         ),
       ),
