@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/models/product_model.dart';
+import 'package:market_place_mada/features/products/data/models/product_model.dart';
 import '../../../../shared/widgets/custom_image_widget.dart';
 
 class HomePopularProductsWidget extends StatelessWidget {
