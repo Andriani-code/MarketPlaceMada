@@ -9,11 +9,13 @@ import 'package:marketplacemada/features/category_detail/presentation/pages/cate
 import 'package:marketplacemada/features/notifications/presentation/pages/notifications_screen.dart';
 
 import 'package:marketplacemada/features/auth/presentation/pages/login_page.dart';
+import 'package:marketplacemada/features/auth/presentation/pages/sign_up_page.dart';
 
 class AppRoutes {
   static const String initial = '/';
   static const String homeScreen = '/home-screen';
   static const String loginScreen = '/login-screen';
+  static const String signUpScreen = '/sign-up-screen';
   static const String cartScreen = '/cart-screen';
   static const String profileScreen = '/profile-screen';
   static const String favoritesScreen = '/favorites-screen';
@@ -25,6 +27,7 @@ class AppRoutes {
     initial: (context) => const HomeScreen(),
     homeScreen: (context) => const HomeScreen(),
     loginScreen: (context) => const LoginPage(),
+    signUpScreen: (context) => const SignUpPage(),
     cartScreen: (context) => const CartScreen(),
     profileScreen: (context) => const ProfileScreen(),
     favoritesScreen: (context) => const FavoritesScreen(),
