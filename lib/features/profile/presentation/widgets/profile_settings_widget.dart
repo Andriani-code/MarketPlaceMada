@@ -1,4 +1,6 @@
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:marketplacemada/app/router/app_router.dart';
 
 class ProfileSettingsWidget extends StatelessWidget {
@@ -55,7 +57,7 @@ class ProfileSettingsWidget extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: route != null
-                        ? () => Navigator.pushNamed(context, route)
+                        ? () => context.pushNamed(AppRoutes.homeScreen)
                         : null,
                     borderRadius: BorderRadius.circular(16),
                     child: Padding(

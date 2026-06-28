@@ -1,4 +1,5 @@
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 
 class HomeAppBarWidget extends StatelessWidget {
@@ -30,8 +31,7 @@ class HomeAppBarWidget extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               InkWell(
-                onTap: () =>
-                    Navigator.pushNamed(context, AppRoutes.notificationsScreen),
+                onTap: () => context.pushNamed(AppRoutes.homeScreen),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding: const EdgeInsets.all(4),
@@ -217,7 +217,7 @@ class _AppDrawer extends StatelessWidget {
                   iconName: 'home',
                   label: 'Accueil',
                   onTap: () {
-                    Navigator.pop(context);
+                    context.pop();
                     Navigator.pushNamedAndRemoveUntil(
                       context,
                       AppRoutes.homeScreen,
@@ -229,24 +229,24 @@ class _AppDrawer extends StatelessWidget {
                   iconName: 'grid_view',
                   label: 'Catégories',
                   onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.categoriesScreen);
+                    context.pop();
+                    context.pushNamed(AppRoutes.homeScreen);
                   },
                 ),
                 _DrawerItem(
                   iconName: 'favorite_border',
                   label: 'Mes Favoris',
                   onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.favoritesScreen);
+                    context.pop();
+                    context.pushNamed(AppRoutes.homeScreen);
                   },
                 ),
                 _DrawerItem(
                   iconName: 'shopping_cart_outlined',
                   label: 'Mon Panier',
                   onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.cartScreen);
+                    context.pop();
+                    context.pushNamed(AppRoutes.homeScreen);
                   },
                 ),
                 _DrawerItem(
@@ -254,8 +254,8 @@ class _AppDrawer extends StatelessWidget {
                   label: 'Notifications',
                   badge: 3,
                   onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.notificationsScreen);
+                    context.pop();
+                    context.pushNamed(AppRoutes.homeScreen);
                   },
                 ),
                 const Divider(
@@ -268,19 +268,19 @@ class _AppDrawer extends StatelessWidget {
                   iconName: 'person_outlined',
                   label: 'Mon Profil',
                   onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, AppRoutes.profileScreen);
+                    context.pop();
+                    context.pushNamed(AppRoutes.homeScreen);
                   },
                 ),
                 _DrawerItem(
                   iconName: 'store',
                   label: 'Devenir Vendeur',
-                  onTap: () => Navigator.pop(context),
+                  onTap: () => context.pop(),
                 ),
                 _DrawerItem(
                   iconName: 'help_outline',
                   label: 'Aide & Support',
-                  onTap: () => Navigator.pop(context),
+                  onTap: () => context.pop(),
                 ),
               ],
             ),
@@ -290,7 +290,7 @@ class _AppDrawer extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => context.pop(),
                 child: const Text('Se connecter'),
               ),
             ),

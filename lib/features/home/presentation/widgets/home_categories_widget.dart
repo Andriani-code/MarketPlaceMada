@@ -1,4 +1,6 @@
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:marketplacemada/app/router/app_router.dart';
 
 class HomeCategoriesWidget extends StatefulWidget {
@@ -64,8 +66,7 @@ class _HomeCategoriesWidgetState extends State<HomeCategoriesWidget> {
                 ),
               ),
               GestureDetector(
-                onTap: () =>
-                    Navigator.pushNamed(context, AppRoutes.categoriesScreen),
+                onTap: () => context.pushNamed(AppRoutes.homeScreen),
                 child: const Text(
                   'Voir tout',
                   style: TextStyle(

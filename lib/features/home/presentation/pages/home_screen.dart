@@ -1,4 +1,5 @@
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 import '../widgets/home_app_bar_widget.dart';
 import '../widgets/home_categories_widget.dart';
@@ -21,13 +22,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onNavTap(int index) {
     if (index == 1) {
-      Navigator.pushNamed(context, AppRoutes.categoriesScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     } else if (index == 2) {
-      Navigator.pushNamed(context, AppRoutes.favoritesScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     } else if (index == 3) {
-      Navigator.pushNamed(context, AppRoutes.cartScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     } else if (index == 4) {
-      Navigator.pushNamed(context, AppRoutes.profileScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     } else {
       setState(() => _currentNavIndex = index);
     }

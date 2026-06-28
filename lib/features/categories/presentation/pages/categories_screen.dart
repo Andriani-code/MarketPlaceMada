@@ -1,5 +1,7 @@
 
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:marketplacemada/app/router/app_router.dart';
 
 class CategoriesScreen extends StatefulWidget {
@@ -172,11 +174,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         (_) => false,
       );
     } else if (index == 2) {
-      Navigator.pushNamed(context, AppRoutes.favoritesScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     } else if (index == 3) {
-      Navigator.pushNamed(context, AppRoutes.cartScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     } else if (index == 4) {
-      Navigator.pushNamed(context, AppRoutes.profileScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     }
   }
 
@@ -266,7 +268,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   size: 24,
                 ),
                 onPressed: () =>
-                    Navigator.pushNamed(context, AppRoutes.cartScreen),
+                    context.pushNamed(AppRoutes.homeScreen),
               ),
               Positioned(
                 top: 4,

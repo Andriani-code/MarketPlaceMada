@@ -1,9 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:marketplacemada/features/auth/presentation/widgets/social_login_button.dart';
-import 'package:marketplacemada/features/auth/presentation/widgets/credential_row.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -77,7 +75,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     await Future.delayed(const Duration(milliseconds: 1200));
     setState(() => _isLoading = false);
     if (mounted) {
-      Navigator.pushReplacementNamed(context, AppRoutes.homeScreen);
+      context.pushReplacement(AppRoutes.homeScreen);
     }
   }
 
@@ -150,7 +148,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
             scale: _logoScale,
             child: Center(
               child: CustomImageWidget(
-                imageUrl: 'assets/images/img_app_logo.svg',
+                imageUrl: 'assets/logos/logo.png',
                 height: 90,
                 width: 90,
                 fit: BoxFit.contain,
@@ -239,7 +237,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                     children: [
                       Text("Vous n'avez pas de compte ? ", style: GoogleFonts.dmSans(fontSize: 14, color: Colors.grey.shade600)),
                       GestureDetector(
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.signUpScreen),
+                        onTap: () => context.pushNamed(AppRoutes.signUpScreen),
                         child: Text("S'inscrire", style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primary)),
                       ),
                     ],

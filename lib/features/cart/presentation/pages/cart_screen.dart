@@ -1,5 +1,5 @@
-
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 import '../widgets/cart_app_bar_widget.dart';
 import '../widgets/cart_item_list_widget.dart';
@@ -118,7 +118,7 @@ class _CartScreenState extends State<CartScreen> {
         (r) => false,
       );
     } else if (index == 4) {
-      Navigator.pushNamed(context, AppRoutes.profileScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     }
   }
 

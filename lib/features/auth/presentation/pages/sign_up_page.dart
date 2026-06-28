@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
 
@@ -98,7 +97,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
     await Future.delayed(const Duration(milliseconds: 1200));
     setState(() => _isLoading = false);
     if (mounted) {
-      Navigator.pushReplacementNamed(context, AppRoutes.homeScreen);
+      context.pushReplacement(AppRoutes.homeScreen);
     }
   }
 
@@ -172,7 +171,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
         Align(
           alignment: Alignment.centerLeft,
           child: GestureDetector(
-            onTap: () => Navigator.pop(context),
+            onTap: () => context.pop(),
             child: Container(
               width: 40,
               height: 40,
@@ -384,7 +383,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                     children: [
                       Text('Déjà un compte ? ', style: GoogleFonts.dmSans(fontSize: 14, color: Colors.grey.shade600)),
                       GestureDetector(
-                        onTap: () => Navigator.pop(context),
+                        onTap: () => context.pop(),
                         child: Text(
                           'Se connecter',
                           style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primary),

@@ -1,4 +1,5 @@
 
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
 
 class CartAppBarWidget extends StatelessWidget {
@@ -14,7 +15,7 @@ class CartAppBarWidget extends StatelessWidget {
       child: Row(
         children: [
           InkWell(
-            onTap: () => Navigator.pop(context),
+            onTap: () => context.pop(),
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.all(4),

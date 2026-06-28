@@ -1,4 +1,5 @@
 
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -146,7 +147,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               color: Color(0xFF1A1A1A),
               size: 22,
             ),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
           ),
           Expanded(
             child: Column(

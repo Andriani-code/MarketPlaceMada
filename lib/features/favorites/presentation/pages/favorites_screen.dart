@@ -1,5 +1,5 @@
-
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -76,7 +76,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       'rating': 4.4,
       'reviews': 53,
       'vendor': 'Bois et Traditions',
-      'imageUrl': 'https://images.unsplash.com/photo-1664794507691-bb6b28794883',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1664794507691-bb6b28794883',
       'semanticLabel':
           'Wooden spoon and fork set in a round wooden holder on beige background',
     },
@@ -88,7 +89,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       'specialty': 'Artisanat & Vannerie',
       'rating': 4.9,
       'products': 34,
-      'imageUrl': 'https://img.rocket.new/generatedImages/rocket_gen_img_1c4cdb119-1768491987787.png',
+      'imageUrl':
+          'https://img.rocket.new/generatedImages/rocket_gen_img_1c4cdb119-1768491987787.png',
       'semanticLabel':
           'Artisan craftsman working with natural fibers in a workshop',
     },
@@ -107,7 +109,8 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       'specialty': 'Mode & Accessoires',
       'rating': 4.7,
       'products': 28,
-      'imageUrl': 'https://images.unsplash.com/photo-1611202335960-b7daf8627da8',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1611202335960-b7daf8627da8',
       'semanticLabel':
           'Colorful traditional wax print fabric rolls in a textile shop',
     },
@@ -143,11 +146,11 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         (_) => false,
       );
     } else if (index == 1) {
-      Navigator.pushNamed(context, AppRoutes.categoriesScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     } else if (index == 3) {
-      Navigator.pushNamed(context, AppRoutes.cartScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     } else if (index == 4) {
-      Navigator.pushNamed(context, AppRoutes.profileScreen);
+      context.pushNamed(AppRoutes.homeScreen);
     }
   }
 
@@ -261,8 +264,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                   color: Color(0xFF1A1A1A),
                   size: 24,
                 ),
-                onPressed: () =>
-                    Navigator.pushNamed(context, AppRoutes.cartScreen),
+                onPressed: () => context.pushNamed(AppRoutes.homeScreen),
               ),
               Positioned(
                 top: 4,
@@ -506,6 +508,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
 class _FavoriteProductCard extends StatefulWidget {
   final Map<String, dynamic> product;
+
   const _FavoriteProductCard({required this.product});
 
   @override
