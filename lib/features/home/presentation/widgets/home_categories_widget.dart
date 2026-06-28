@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'package:market_place_mada/shared/widgets/custom_icon_widget.dart';
 import '../../domain/entities/home_entities.dart';
 
 class HomeCategoriesWidget extends StatelessWidget {
