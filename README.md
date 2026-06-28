@@ -1,77 +1,106 @@
-# MarketplaceMada Mobile
+# Flutter
 
-Application mobile de marketplace artisanale développée avec Flutter.
+A modern Flutter-based mobile application utilizing the latest mobile development technologies and tools for building responsive cross-platform applications.
 
-## Technologies
+## Prerequisites
 
-* Flutter
-* Bloc (flutter_bloc)
-* Clean Architecture
-* Supabase
-* PostgreSQL
-* GoRouter
-* GetIt
+- Flutter SDK (^3.38.4)
+- Dart SDK
+- Android Studio / VS Code with Flutter extensions
+- Android SDK / Xcode (for iOS development)
 
-## Architecture
+## 🛠️ Installation
 
-```text
-lib/
-│
-├── core/
-├── features/
-├── di/
-└── main.dart
-```
-
-Chaque fonctionnalité suit la structure :
-
-```text
-feature/
-│
-├── data/
-├── domain/
-└── presentation/
-```
-
-## Fonctionnalités principales
-
-* Authentification
-* Catalogue produits
-* Recherche et filtres
-* Favoris
-* Panier
-* Commandes
-* Paiements Mobile Money
-* Espace vendeur
-* Administration
-* Notifications
-
-## Installation
-
+1. Install dependencies:
 ```bash
 flutter pub get
 ```
 
+2. Run the application:
 ```bash
 flutter run
 ```
 
-## Dépendances principales
+## Project Structure
 
-```yaml
-flutter_bloc:
-go_router:
-get_it:
-supabase_flutter:
-google_sign_in:
-equatable:
-dartz:
+```
+flutter_app/
+├── android/            # Android-specific configuration
+├── ios/                # iOS-specific configuration
+├── lib/
+│   ├── core/           # Core utilities and services
+│   │   └── utils/      # Utility classes
+│   ├── presentation/   # UI screens and widgets
+│   │   └── splash_screen/ # Splash screen implementation
+│   ├── routes/         # Application routing
+│   ├── theme/          # Theme configuration
+│   ├── widgets/        # Reusable UI components
+│   └── main.dart       # Application entry point
+├── assets/             # Static assets (images, fonts, etc.)
+├── pubspec.yaml        # Project dependencies and configuration
+└── README.md           # Project documentation
 ```
 
-## Objectif
+## Adding Routes
 
-Créer une plateforme moderne permettant aux artisans malgaches de vendre leurs produits en ligne et aux clients d'effectuer leurs achats facilement depuis une application mobile.
+To add new routes to the application, update the `lib/routes/app_routes.dart` file:
 
-## Auteur
+```dart
+import 'package:flutter/material.dart';
+import 'package:package_name/presentation/home_screen/home_screen.dart';
 
-Andrififaliana RATSARAFIHAVY
+class AppRoutes {
+  static const String initial = '/';
+  static const String home = '/home';
+
+  static Map<String, WidgetBuilder> routes = {
+    initial: (context) => const SplashScreen(),
+    home: (context) => const HomeScreen(),
+    // Add more routes as needed
+  }
+}
+```
+
+## Theming
+
+This project includes a comprehensive theming system with both light and dark themes:
+
+```dart
+// Access the current theme
+ThemeData theme = Theme.of(context);
+
+// Use theme colors
+Color primaryColor = theme.colorScheme.primary;
+```
+
+The theme configuration includes:
+- Color schemes for light and dark modes
+- Typography styles
+- Button themes
+- Input decoration themes
+- Card and dialog themes
+
+## Responsive Design
+
+The app is built with responsive design using the Sizer package:
+
+```dart
+// Example of responsive sizing
+Container(
+  width: 50.w, // 50% of screen width
+  height: 20.h, // 20% of screen height
+  child: Text('Responsive Container'),
+)
+```
+## Deployment
+
+Build the application for production:
+
+```bash
+# For Android
+flutter build apk --release
+
+# For iOS
+flutter build ios --release
+```
+
