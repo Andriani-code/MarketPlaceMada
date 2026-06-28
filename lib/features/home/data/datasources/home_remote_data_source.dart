@@ -1,7 +1,7 @@
 import 'package:market_place_mada/core/services/supabase_service.dart';
 import '../models/banner_model.dart';
 import '../models/category_model.dart';
-import 'package:market_place_mada/shared/models/product_model.dart';
+import 'package:market_place_mada/features/products/data/models/product_model.dart';
 
 class HomeRemoteDataSource {
   final SupabaseService _supabase;

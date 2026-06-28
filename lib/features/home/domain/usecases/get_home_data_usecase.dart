@@ -1,5 +1,5 @@
 import 'package:market_place_mada/features/home/domain/entities/home_entities.dart';
-import 'package:market_place_mada/shared/models/product_model.dart';
+import 'package:market_place_mada/features/products/data/models/product_model.dart';
 import 'package:market_place_mada/features/home/domain/repositories/home_repository.dart';
 
 class GetHomeDataUseCase {
