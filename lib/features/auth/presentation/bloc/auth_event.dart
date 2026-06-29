@@ -50,3 +50,6 @@ class SignupEvent extends AuthEvent {
 class LogoutEvent extends AuthEvent {}
 
 class CheckAuthEvent extends AuthEvent {}
+
+/// Synchronise l'état Bloc avec la session Supabase sans afficher de chargement.
+class SyncAuthSessionEvent extends AuthEvent {}

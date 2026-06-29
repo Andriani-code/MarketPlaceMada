@@ -1,11 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:marketplacemada/features/auth/domain/exceptions/auth_exceptions.dart';
 import 'package:marketplacemada/features/auth/domain/usecases/login_usecase.dart';
 import 'package:marketplacemada/features/auth/domain/usecases/signup_usecase.dart';
 import 'package:marketplacemada/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:marketplacemada/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
-import 'package:marketplacemada/shared/utils/network_error_helper.dart';
+import 'package:marketplacemada/shared/utils/auth_error_helper.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LoginUseCase loginUseCase;
@@ -23,6 +24,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<SignupEvent>(_onSignup);
     on<LogoutEvent>(_onLogout);
     on<CheckAuthEvent>(_onCheckAuth);
+    on<SyncAuthSessionEvent>(_onSyncAuthSession);
   }
 
   Future<void> _onLogin(LoginEvent event, Emitter<AuthState> emit) async {
@@ -33,8 +35,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         password: event.password,
       );
       emit(AuthAuthenticated(user));
+    } on EmailConfirmationRequiredException catch (e) {
+      emit(AuthEmailConfirmationPending(e.email.isEmpty ? event.email : e.email));
     } catch (e) {
-      emit(AuthError(mapErrorToMessage(e, 'Identifiants incorrects. Veuillez réessayer.')));
+      emit(AuthError(mapAuthErrorToMessage(e)));
     }
   }
 
@@ -53,8 +57,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         description: event.description,
       );
       emit(AuthAuthenticated(user));
+    } on EmailConfirmationRequiredException catch (e) {
+      emit(AuthEmailConfirmationPending(e.email));
     } catch (e) {
-      emit(AuthError(mapErrorToMessage(e, "Échec de l'inscription. Veuillez réessayer.")));
+      emit(AuthError(mapAuthErrorToMessage(e)));
     }
   }
 
@@ -64,22 +70,43 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await logoutUseCase();
       emit(AuthUnauthenticated());
     } catch (e) {
-      emit(AuthError(mapErrorToMessage(e, 'Erreur lors de la déconnexion.')));
+      emit(AuthError(mapAuthErrorToMessage(e, fallback: 'Erreur lors de la déconnexion.')));
     }
   }
 
   Future<void> _onCheckAuth(
-      CheckAuthEvent event, Emitter<AuthState> emit) async {
-    emit(AuthLoading());
+    CheckAuthEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state is AuthInitial) {
+      emit(AuthLoading());
+    }
+
+    await _syncSession(emit);
+  }
+
+  Future<void> _onSyncAuthSession(
+    SyncAuthSessionEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    await _syncSession(emit, preserveLoading: true);
+  }
+
+  Future<void> _syncSession(
+    Emitter<AuthState> emit, {
+    bool preserveLoading = false,
+  }) async {
     try {
       final user = await getCurrentUserUseCase();
       if (user != null) {
         emit(AuthAuthenticated(user));
-      } else {
+      } else if (!preserveLoading || state is! AuthLoading) {
         emit(AuthUnauthenticated());
       }
     } catch (e) {
-      emit(AuthUnauthenticated());
+      if (!preserveLoading || state is! AuthLoading) {
+        emit(AuthUnauthenticated());
+      }
     }
   }
 }

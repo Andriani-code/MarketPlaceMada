@@ -23,6 +23,15 @@ class AuthAuthenticated extends AuthState {
 
 class AuthUnauthenticated extends AuthState {}
 
+class AuthEmailConfirmationPending extends AuthState {
+  final String email;
+
+  const AuthEmailConfirmationPending(this.email);
+
+  @override
+  List<Object?> get props => [email];
+}
+
 class AuthError extends AuthState {
   final String message;
 

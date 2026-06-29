@@ -1,6 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 
 class HomeAppBarWidget extends StatelessWidget {
   final int cartCount;
@@ -146,153 +149,194 @@ class _LogoWidget extends StatelessWidget {
 class _AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.75,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
-      ),
-      child: Column(
-        children: [
-          const SizedBox(height: 12),
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: const Color(0xFFDDDDDD),
-              borderRadius: BorderRadius.circular(2),
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, authState) {
+        final isAuthenticated = authState is AuthAuthenticated;
+        final user = isAuthenticated ? authState.user : null;
+
+        return Container(
+          height: MediaQuery.of(context).size.height * 0.75,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
             ),
           ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.person,
-                      color: AppTheme.primary,
-                      size: 26,
-                    ),
-                  ),
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDDDDDD),
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                const SizedBox(width: 12),
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
                   children: [
-                    Text(
-                      'Bienvenue !',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A1A1A),
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          Icons.person,
+                          color: AppTheme.primary,
+                          size: 26,
+                        ),
                       ),
                     ),
-                    Text(
-                      'Connectez-vous pour plus de fonctionnalités',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF888888)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isAuthenticated
+                                ? 'Bonjour, ${user!.prenom} !'
+                                : 'Bienvenue !',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1A1A1A),
+                            ),
+                          ),
+                          Text(
+                            isAuthenticated
+                                ? user!.email
+                                : 'Connectez-vous pour plus de fonctionnalités',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF888888),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              children: [
-                _DrawerItem(
-                  iconName: 'home',
-                  label: 'Accueil',
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.go(AppRoutes.homeScreen);
-                  },
-                ),
-                _DrawerItem(
-                  iconName: 'grid_view',
-                  label: 'Catégories',
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.push(AppRoutes.categoriesScreen);
-                  },
-                ),
-                _DrawerItem(
-                  iconName: 'favorite_border',
-                  label: 'Mes Favoris',
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.push(AppRoutes.favoritesScreen);
-                  },
-                ),
-                _DrawerItem(
-                  iconName: 'shopping_cart_outlined',
-                  label: 'Mon Panier',
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.push(AppRoutes.cartScreen);
-                  },
-                ),
-                _DrawerItem(
-                  iconName: 'notifications_outlined',
-                  label: 'Notifications',
-                  badge: 3,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.push(AppRoutes.notificationsScreen);
-                  },
-                ),
-                const Divider(
-                  height: 1,
-                  color: Color(0xFFEEEEEE),
-                  indent: 20,
-                  endIndent: 20,
-                ),
-                _DrawerItem(
-                  iconName: 'person_outlined',
-                  label: 'Mon Profil',
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.push(AppRoutes.profileScreen);
-                  },
-                ),
-                _DrawerItem(
-                  iconName: 'store',
-                  label: 'Devenir Vendeur',
-                  onTap: () => context.pop(),
-                ),
-                _DrawerItem(
-                  iconName: 'help_outline',
-                  label: 'Aide & Support',
-                  onTap: () => context.pop(),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => context.pop(),
-                child: const Text('Se connecter'),
               ),
-            ),
+              const SizedBox(height: 16),
+              const Divider(height: 1, color: Color(0xFFEEEEEE)),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  children: [
+                    _DrawerItem(
+                      iconName: 'home',
+                      label: 'Accueil',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        context.go(AppRoutes.homeScreen);
+                      },
+                    ),
+                    _DrawerItem(
+                      iconName: 'grid_view',
+                      label: 'Catégories',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.categoriesScreen);
+                      },
+                    ),
+                    _DrawerItem(
+                      iconName: 'favorite_border',
+                      label: 'Mes Favoris',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.favoritesScreen);
+                      },
+                    ),
+                    _DrawerItem(
+                      iconName: 'shopping_cart_outlined',
+                      label: 'Mon Panier',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.cartScreen);
+                      },
+                    ),
+                    _DrawerItem(
+                      iconName: 'notifications_outlined',
+                      label: 'Notifications',
+                      badge: 3,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.notificationsScreen);
+                      },
+                    ),
+                    const Divider(
+                      height: 1,
+                      color: Color(0xFFEEEEEE),
+                      indent: 20,
+                      endIndent: 20,
+                    ),
+                    _DrawerItem(
+                      iconName: 'person_outlined',
+                      label: 'Mon Profil',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.profileScreen);
+                      },
+                    ),
+                    _DrawerItem(
+                      iconName: 'store',
+                      label: 'Devenir Vendeur',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        if (isAuthenticated) {
+                          context.push(AppRoutes.profileScreen);
+                        } else {
+                          context.push(AppRoutes.signUpScreen);
+                        }
+                      },
+                    ),
+                    _DrawerItem(
+                      iconName: 'help_outline',
+                      label: 'Aide & Support',
+                      onTap: () => context.pop(),
+                    ),
+                  ],
+                ),
+              ),
+              if (!isAuthenticated)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.loginScreen);
+                      },
+                      child: const Text('Se connecter'),
+                    ),
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        context.push(AppRoutes.profileScreen);
+                      },
+                      child: const Text('Mon profil'),
+                    ),
+                  ),
+                ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -1,5 +1,5 @@
 /// Vérifie si une erreur est liée à un problème de connexion réseau.
-bool _isNetworkError(dynamic error) {
+bool isNetworkError(dynamic error) {
   final message = error.toString().toLowerCase();
 
   // PostgrestException : vérifier le code d'erreur et le message
@@ -38,7 +38,7 @@ bool _isNetworkError(dynamic error) {
 /// - "Pas de connexion internet" si c'est une erreur réseau
 /// - Le [defaultMessage] sinon
 String mapErrorToMessage(dynamic error, String defaultMessage) {
-  if (_isNetworkError(error)) {
+  if (isNetworkError(error)) {
     return 'Pas de connexion internet.\nVérifiez votre réseau et réessayez.';
   }
   return defaultMessage;

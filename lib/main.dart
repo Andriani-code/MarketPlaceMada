@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
@@ -106,15 +108,38 @@ class _AuthListener extends StatefulWidget {
 }
 
 class _AuthListenerState extends State<_AuthListener> {
+  StreamSubscription<dynamic>? _supabaseAuthSubscription;
+
   @override
   void initState() {
     super.initState();
-    // Vérifier la session Supabase au démarrage (restauration auto)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<AuthBloc>().add(CheckAuthEvent());
       }
     });
+
+    _supabaseAuthSubscription =
+        Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      if (!mounted) return;
+
+      switch (data.event) {
+        case AuthChangeEvent.signedIn:
+        case AuthChangeEvent.tokenRefreshed:
+        case AuthChangeEvent.userUpdated:
+          context.read<AuthBloc>().add(SyncAuthSessionEvent());
+        case AuthChangeEvent.signedOut:
+          context.read<AuthBloc>().add(SyncAuthSessionEvent());
+        default:
+          break;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _supabaseAuthSubscription?.cancel();
+    super.dispose();
   }
 
   @override

@@ -93,65 +93,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       body: SafeArea(
-        child: BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, authState) {
-            // --- ÉTAT : NON CONNECTÉ ---
-            if (authState is AuthUnauthenticated || authState is AuthInitial) {
-              return _buildNotConnectedView();
-            }
+        child: BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) =>
+              current is AuthAuthenticated && previous is! AuthAuthenticated,
+          listener: (context, state) => _loadUserData(),
+          child: BlocBuilder<AuthBloc, AuthState>(
+            builder: (context, authState) {
+              if (authState is AuthUnauthenticated ||
+                  authState is AuthInitial ||
+                  authState is AuthEmailConfirmationPending) {
+                return _buildNotConnectedView();
+              }
 
-            // --- ÉTAT : CHARGEMENT ---
-            if (authState is AuthLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
+              if (authState is AuthLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-            // --- ÉTAT : CONNECTÉ ---
-            if (authState is AuthAuthenticated) {
-              final user = authState.user;
+              if (authState is AuthAuthenticated) {
+                final user = authState.user;
 
-              return Column(
-                children: [
-                  ProfileAppBarWidget(userName: user.fullName),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 12),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: ProfileUserCardWidget(user: user),
-                          ),
-                          const SizedBox(height: 20),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            child: ProfileOrdersWidget(),
-                          ),
-                          const SizedBox(height: 20),
-                          const ProfileFavoritesWidget(),
-                          const SizedBox(height: 20),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            child: ProfileAddressesWidget(),
-                          ),
-                          const SizedBox(height: 20),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: ProfileSettingsWidget(onLogout: _onLogout),
-                          ),
-                          const SizedBox(height: 24),
-                        ],
+                return Column(
+                  children: [
+                    ProfileAppBarWidget(userName: user.fullName),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 12),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: ProfileUserCardWidget(user: user),
+                            ),
+                            const SizedBox(height: 20),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              child: ProfileOrdersWidget(),
+                            ),
+                            const SizedBox(height: 20),
+                            const ProfileFavoritesWidget(),
+                            const SizedBox(height: 20),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              child: ProfileAddressesWidget(),
+                            ),
+                            const SizedBox(height: 20),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: ProfileSettingsWidget(onLogout: _onLogout),
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            }
+                  ],
+                );
+              }
 
-            // Fallback
-            return _buildNotConnectedView();
-          },
+              return _buildNotConnectedView();
+            },
+          ),
         ),
       ),
       bottomNavigationBar: AppNavigation(

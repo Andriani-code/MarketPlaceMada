@@ -5,6 +5,7 @@ import 'package:marketplacemada/core/app_export.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:marketplacemada/features/auth/presentation/widgets/auth_feedback.dart';
 import 'package:marketplacemada/features/auth/presentation/widgets/social_login_button.dart';
 
 class LoginPage extends StatefulWidget {
@@ -91,16 +92,10 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       listener: (context, state) {
         if (state is AuthAuthenticated) {
           context.pushReplacement(AppRoutes.homeScreen);
+        } else if (state is AuthEmailConfirmationPending) {
+          showEmailConfirmationDialog(context, email: state.email);
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: AppTheme.error,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              margin: const EdgeInsets.all(16),
-            ),
-          );
+          showAuthErrorSnackBar(context, state.message);
         }
       },
       builder: (context, state) {
