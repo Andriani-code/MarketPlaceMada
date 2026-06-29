@@ -34,6 +34,7 @@ class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
     on<LoadFavorisVendeurs>(_onLoadFavorisVendeurs);
     on<ToggleFavoriVendeur>(_onToggleFavoriVendeur);
     on<CheckFavoriVendeur>(_onCheckFavoriVendeur);
+    on<ClearFavoris>(_onClearFavoris);
   }
 
   // ========== PRODUITS ==========
@@ -149,5 +150,14 @@ class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
     } catch (e) {
       emit(FavoriError('Erreur lors de la vérification du vendeur.'));
     }
+  }
+
+  // ========== GLOBAL ==========
+
+  Future<void> _onClearFavoris(
+    ClearFavoris event,
+    Emitter<FavoriState> emit,
+  ) async {
+    emit(const FavoriLoaded(favoris: [], favorisVendeurs: []));
   }
 }

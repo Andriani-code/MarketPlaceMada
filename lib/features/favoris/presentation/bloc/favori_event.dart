@@ -74,3 +74,9 @@ class CheckFavoriVendeur extends FavoriEvent {
   @override
   List<Object?> get props => [idClient, idVendeur];
 }
+
+// ========== GLOBAL ==========
+
+class ClearFavoris extends FavoriEvent {
+  const ClearFavoris();
+}
