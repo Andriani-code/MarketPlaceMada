@@ -77,6 +77,13 @@ import 'package:marketplacemada/features/admin/domain/usecases/get_vendeurs_en_a
 import 'package:marketplacemada/features/admin/domain/usecases/update_statut_vendeur_usecase.dart';
 import 'package:marketplacemada/features/admin/presentation/bloc/vendeur_admin_bloc.dart';
 
+// Adresse (Profile)
+import 'package:marketplacemada/features/profile/data/datasources/adresse_remote_datasource.dart';
+import 'package:marketplacemada/features/profile/data/repositories/adresse_repository_impl.dart';
+import 'package:marketplacemada/features/profile/domain/repositories/adresse_repository.dart';
+import 'package:marketplacemada/features/profile/domain/usecases/get_adresses_usecase.dart';
+import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -257,6 +264,23 @@ Future<void> initDependencies() async {
     () => VendeurAdminBloc(
       getVendeursEnAttenteUseCase: sl(),
       updateStatutVendeurUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
+  // Adresse (Profile)
+  // ==========================================
+
+  sl.registerLazySingleton<AdresseRemoteDataSource>(
+    () => AdresseRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<AdresseRepository>(
+    () => AdresseRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetAdressesUseCase(sl()));
+  sl.registerFactory(
+    () => AdresseBloc(
+      getAdressesUseCase: sl(),
     ),
   );
 }
