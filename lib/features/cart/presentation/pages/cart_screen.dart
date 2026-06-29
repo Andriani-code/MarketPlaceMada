@@ -279,7 +279,12 @@ class _CartScreenState extends State<CartScreen> {
                                         subtotal: _calcSubtotal(panier),
                                         deliveryFee: _deliveryFee,
                                         selectedCount: _selectedCount,
-                                        onCheckout: () => context.push(AppRoutes.checkoutScreen),
+                                        onCheckout: () {
+                                  final selectedItems = panier
+                                      .where((e) => _selectedIds.contains(e.idProduit))
+                                      .toList();
+                                  context.push(AppRoutes.checkoutScreen, extra: selectedItems);
+                                },
                                       ),
                                     ),
                                   const SizedBox(height: 24),

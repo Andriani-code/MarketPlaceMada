@@ -1,5 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
+import 'package:marketplacemada/features/panier/domain/entities/panier_entity.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -10,7 +16,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   int _selectedPaymentIndex = 0;
-  final String _selectedAddress = 'Adresse principale – Lot II K 15 Andohatapenaka, Antananarivo 101';
+  static const int _deliveryFee = 10000;
 
   final List<Map<String, dynamic>> _paymentMethods = [
     {'name': 'Mobile Money (MVola)', 'icon': Icons.phone_android, 'color': 0xFFE91E63},
@@ -19,15 +25,48 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     {'name': 'Paiement à la livraison', 'icon': Icons.delivery_dining, 'color': 0xFF2A5F2A},
   ];
 
-  final List<Map<String, dynamic>> _cartItems = [
-    {'name': 'Sac en raphia fait main', 'price': 60000, 'qty': 1},
-    {'name': 'Panier mural décoratif', 'price': 35000, 'qty': 1},
-    {'name': 'Robe en wax', 'price': 70000, 'qty': 1},
-  ];
+  List<PanierEntity> _getCartItems() {
+    final extra = GoRouterState.of(context).extra;
+    if (extra is List<PanierEntity>) return extra;
+    return [];
+  }
 
-  int get _subtotal => _cartItems.fold(0, (sum, item) => sum + (item['price'] as int) * (item['qty'] as int));
-  static const int _deliveryFee = 10000;
-  int get _total => _subtotal + _deliveryFee;
+  int _calcSubtotal(List<PanierEntity> items) {
+    return items.fold<int>(
+      0,
+      (sum, item) => sum + (item.prixProduit?.toInt() ?? 0) * item.quantite,
+    );
+  }
+
+  int get _total => _calcSubtotal(_getCartItems()) + _deliveryFee;
+
+  void _confirmOrder() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      context.read<PanierBloc>().add(ClearPanier(authState.user.id));
+    }
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Commande confirmée !', style: TextStyle(fontWeight: FontWeight.w800)),
+        content: const Text(
+          'Votre commande a été transmise au vendeur. Vous recevrez une notification dès qu\'elle sera expédiée.',
+          style: TextStyle(fontSize: 14),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.pop();
+            },
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
 
   String _formatPrice(int price) {
     if (price >= 1000) {
@@ -41,6 +80,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cartItems = _getCartItems();
+    final subtotal = _calcSubtotal(cartItems);
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       body: SafeArea(
@@ -64,7 +106,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     const SizedBox(height: 24),
                     _buildSectionTitle('Récapitulatif de la commande'),
                     const SizedBox(height: 12),
-                    _buildOrderSummary(),
+                    _buildOrderSummary(cartItems, subtotal),
                     const SizedBox(height: 24),
                     _buildTrustBanner(),
                     const SizedBox(height: 24),
@@ -157,15 +199,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: const Center(child: Icon(Icons.location_on, color: AppTheme.primary, size: 20)),
             ),
             const SizedBox(width: 12),
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Adresse principale', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A))),
-                  const SizedBox(height: 2),
+                  Text('Adresse principale', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A))),
+                  SizedBox(height: 2),
                   Text(
-                    _selectedAddress.replaceFirst('Adresse principale – ', ''),
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF888888)),
+                    'Lot II K 15 Andohatapenaka, Antananarivo 101',
+                    style: TextStyle(fontSize: 11, color: Color(0xFF888888)),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -205,7 +247,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
-                child:                Icon(
+                child: Icon(
                   method['icon'] as IconData,
                   color: Color(method['color'] as int),
                   size: 22,
@@ -245,7 +287,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Widget _buildOrderSummary() {
+  Widget _buildOrderSummary(List<PanierEntity> cartItems, int subtotal) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -257,25 +299,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
       child: Column(
         children: [
-          ...List.generate(_cartItems.length, (index) {
-            final item = _cartItems[index];
-            final isLast = index == _cartItems.length - 1;
+          ...List.generate(cartItems.length, (index) {
+            final item = cartItems[index];
+            final isLast = index == cartItems.length - 1;
+            final itemTotal = (item.prixProduit?.toInt() ?? 0) * item.quantite;
             return Column(
               children: [
                 Row(
                   children: [
                     Expanded(
                       child: Text(
-                        item['name'] as String,
+                        item.nomProduit ?? 'Produit',
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1A1A1A)),
                       ),
                     ),
-                    Text('x${item['qty']}', style: const TextStyle(fontSize: 12, color: Color(0xFF888888))),
+                    Text('x${item.quantite}', style: const TextStyle(fontSize: 12, color: Color(0xFF888888))),
                     const SizedBox(width: 12),
                     SizedBox(
                       width: 90,
                       child: Text(
-                        '${_formatPrice((item['price'] as int) * (item['qty'] as int))} Ar',
+                        '${_formatPrice(itemTotal)} Ar',
                         textAlign: TextAlign.right,
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
                       ),
@@ -291,7 +334,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           const SizedBox(height: 8),
           const Divider(height: 1, color: Color(0xFFF0F0F0)),
           const SizedBox(height: 8),
-          _summaryRow('Sous-total', '${_formatPrice(_subtotal)} Ar'),
+          _summaryRow('Sous-total', '${_formatPrice(subtotal)} Ar'),
           const SizedBox(height: 8),
           _summaryRow('Livraison', '${_formatPrice(_deliveryFee)} Ar'),
           const SizedBox(height: 8),
@@ -371,28 +414,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             Expanded(
               child: ElevatedButton(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      title: const Text('Commande confirmée !', style: TextStyle(fontWeight: FontWeight.w800)),
-                      content: const Text(
-                        'Votre commande a été transmise au vendeur. Vous recevrez une notification dès qu\'elle sera expédiée.',
-                        style: TextStyle(fontSize: 14),
-                      ),
-                      actions: [
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.pop(ctx);
-                            context.pop();
-                          },
-                          child: const Text('OK'),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+                onPressed: _confirmOrder,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
