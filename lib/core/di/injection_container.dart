@@ -84,6 +84,15 @@ import 'package:marketplacemada/features/profile/domain/repositories/adresse_rep
 import 'package:marketplacemada/features/profile/domain/usecases/get_adresses_usecase.dart';
 import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.dart';
 
+// Notifications
+import 'package:marketplacemada/features/notifications/data/datasources/notification_remote_datasource.dart';
+import 'package:marketplacemada/features/notifications/data/repositories/notification_repository_impl.dart';
+import 'package:marketplacemada/features/notifications/domain/repositories/notification_repository.dart';
+import 'package:marketplacemada/features/notifications/domain/usecases/get_notifications_usecase.dart';
+import 'package:marketplacemada/features/notifications/domain/usecases/mark_as_read_usecase.dart';
+import 'package:marketplacemada/features/notifications/domain/usecases/get_unread_count_usecase.dart';
+import 'package:marketplacemada/features/notifications/presentation/bloc/notification_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -281,6 +290,27 @@ Future<void> initDependencies() async {
   sl.registerFactory(
     () => AdresseBloc(
       getAdressesUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
+  // Notifications
+  // ==========================================
+
+  sl.registerLazySingleton<NotificationRemoteDataSource>(
+    () => NotificationRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<NotificationRepository>(
+    () => NotificationRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetNotificationsUseCase(sl()));
+  sl.registerLazySingleton(() => MarkAsReadUseCase(sl()));
+  sl.registerLazySingleton(() => GetUnreadCountUseCase(sl()));
+  sl.registerFactory(
+    () => NotificationBloc(
+      getNotificationsUseCase: sl(),
+      markAsReadUseCase: sl(),
+      getUnreadCountUseCase: sl(),
     ),
   );
 }
