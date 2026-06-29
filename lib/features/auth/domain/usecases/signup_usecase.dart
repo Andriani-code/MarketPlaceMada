@@ -11,12 +11,18 @@ class SignupUseCase {
     required String password,
     required String nom,
     required String prenom,
+    String role = 'CLIENT',
+    String? nomBoutique,
+    String? description,
   }) {
     return repository.signup(
       email: email,
       password: password,
       nom: nom,
       prenom: prenom,
+      role: role,
+      nomBoutique: nomBoutique,
+      description: description,
     );
   }
 }
