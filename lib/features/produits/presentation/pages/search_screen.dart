@@ -14,6 +14,7 @@ import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
+import 'package:marketplacemada/shared/widgets/panier_vendor_conflict_handler.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -42,36 +43,38 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildSearchBar(),
-            Expanded(
-              child: BlocBuilder<ProduitBloc, ProduitState>(
-                builder: (context, state) {
-                  if (state is ProduitLoading && _hasSearched) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (state is ProduitError) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          state.message,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 14, color: Color(0xFF888888)),
+      body: PanierVendorConflictHandler(
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildSearchBar(),
+              Expanded(
+                child: BlocBuilder<ProduitBloc, ProduitState>(
+                  builder: (context, state) {
+                    if (state is ProduitLoading && _hasSearched) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (state is ProduitError) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            state.message,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 14, color: Color(0xFF888888)),
+                          ),
                         ),
-                      ),
-                    );
-                  }
-                  if (state is ProduitLoaded && _hasSearched) {
-                    return _buildResults(state.produits);
-                  }
-                  return _buildEmptyState();
-                },
+                      );
+                    }
+                    if (state is ProduitLoaded && _hasSearched) {
+                      return _buildResults(state.produits);
+                    }
+                    return _buildEmptyState();
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -243,9 +246,10 @@ class _SearchScreenState extends State<SearchScreen> {
                                       onTap: () {
                                         final authState = context.read<AuthBloc>().state;
                                         if (authState is AuthAuthenticated) {
-                                          context.read<PanierBloc>().add(AddToPanier(
+                                          context.read<PanierBloc>().add(AddToPanierWithCheck(
                                             idClient: authState.user.id,
                                             idProduit: product.idProduit,
+                                            idVendeur: product.idVendeur,
                                           ));
                                         } else {
                                           ScaffoldMessenger.of(context).showSnackBar(

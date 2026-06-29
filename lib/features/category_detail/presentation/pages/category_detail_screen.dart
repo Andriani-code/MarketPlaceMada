@@ -14,6 +14,7 @@ import 'package:marketplacemada/features/produits/presentation/bloc/produit_stat
 import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
+import 'package:marketplacemada/shared/widgets/panier_vendor_conflict_handler.dart';
 
 class CategoryDetailScreen extends StatefulWidget {
   final Map<String, dynamic>? categoryData;
@@ -147,30 +148,32 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
 
         return Scaffold(
           backgroundColor: AppTheme.backgroundLight,
-          body: SafeArea(
-            child: Column(
-              children: [
-                _buildAppBar(cleanName),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildCategoryHeader(
-                          cleanName, categoryIcon, categoryColor, categoryBgColor,
-                          description, produits.length,
-                        ),
-                        const SizedBox(height: 12),
-                        _buildFilterBar(),
-                        const SizedBox(height: 12),
-                        _buildProductGrid(prodState),
-                        const SizedBox(height: 24),
-                      ],
+          body: PanierVendorConflictHandler(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  _buildAppBar(cleanName),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildCategoryHeader(
+                            cleanName, categoryIcon, categoryColor, categoryBgColor,
+                            description, produits.length,
+                          ),
+                          const SizedBox(height: 12),
+                          _buildFilterBar(),
+                          const SizedBox(height: 12),
+                          _buildProductGrid(prodState),
+                          const SizedBox(height: 24),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           bottomNavigationBar: AppNavigation(
@@ -332,7 +335,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             child: Center(
               child: Column(
                 children: [
-                  CustomIconWidget(iconName: 'error_outline', color: const Color(0xFFCCCCCC), size: 48),
+                  CustomIconWidget(iconName: 'error_outline', color: Color(0xFFCCCCCC), size: 48),
                   const SizedBox(height: 12),
                   Text(
                     prodState.message,
@@ -478,9 +481,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                                 onTap: () {
                                   final authState = context.read<AuthBloc>().state;
                                   if (authState is AuthAuthenticated) {
-                                    context.read<PanierBloc>().add(AddToPanier(
+                                    context.read<PanierBloc>().add(AddToPanierWithCheck(
                                       idClient: authState.user.id,
                                       idProduit: product.idProduit,
+                                      idVendeur: product.idVendeur,
                                     ));
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(

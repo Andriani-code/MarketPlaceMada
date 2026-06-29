@@ -23,6 +23,8 @@ class SignupEvent extends AuthEvent {
   final String nom;
   final String prenom;
   final String role;
+  final String? telephone;
+  final String? adresse;
   final String? nomBoutique;
   final String? description;
 
@@ -32,12 +34,17 @@ class SignupEvent extends AuthEvent {
     required this.nom,
     required this.prenom,
     this.role = 'CLIENT',
+    this.telephone,
+    this.adresse,
     this.nomBoutique,
     this.description,
   });
 
   @override
-  List<Object?> get props => [email, password, nom, prenom, role, nomBoutique, description];
+  List<Object?> get props => [
+    email, password, nom, prenom, role,
+    telephone, adresse, nomBoutique, description,
+  ];
 }
 
 class LogoutEvent extends AuthEvent {}

@@ -166,16 +166,19 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 24),
-        FadeTransition(
-          opacity: _logoFade,
-          child: ScaleTransition(
-            scale: _logoScale,
-            child: Center(
-              child: CustomImageWidget(
-                imageUrl: 'assets/logos/logo.png',
-                height: 90,
-                width: 90,
-                fit: BoxFit.contain,
+        GestureDetector(
+          onTap: () => context.go(AppRoutes.homeScreen),
+          child: FadeTransition(
+            opacity: _logoFade,
+            child: ScaleTransition(
+              scale: _logoScale,
+              child: Center(
+                child: CustomImageWidget(
+                  imageUrl: 'assets/logos/logo.png',
+                  height: 90,
+                  width: 90,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ),

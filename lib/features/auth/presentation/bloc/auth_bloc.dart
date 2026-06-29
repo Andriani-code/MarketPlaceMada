@@ -46,6 +46,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         password: event.password,
         nom: event.nom,
         prenom: event.prenom,
+        role: event.role,
+        telephone: event.telephone,
+        adresse: event.adresse,
+        nomBoutique: event.nomBoutique,
+        description: event.description,
       );
       emit(AuthAuthenticated(user));
     } catch (e) {

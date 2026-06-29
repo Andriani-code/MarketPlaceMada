@@ -27,6 +27,8 @@ class AuthRemoteDataSource {
     required String nom,
     required String prenom,
     String role = 'CLIENT',
+    String? telephone,
+    String? adresse,
     String? nomBoutique,
     String? description,
   }) async {
@@ -37,36 +39,21 @@ class AuthRemoteDataSource {
         'nom': nom,
         'prenom': prenom,
         'role': role,
+        if (telephone != null) 'telephone': telephone,
+        if (adresse != null) 'adresse': adresse,
+        if (nomBoutique != null) 'nom_boutique': nomBoutique,
+        if (description != null) 'description': description,
       },
     );
     final user = response.user;
     if (user == null) throw Exception("Échec de l'inscription");
 
-    // Créer le profil dans public.utilisateurs
-    await _client.from('utilisateurs').insert({
-      'id': user.id,
-      'nom': nom,
-      'prenom': prenom,
-      'role': role,
-      'est_actif': true,
-    });
+    // Le profil est créé automatiquement par le trigger PostgreSQL
+    // handle_new_user() qui lit raw_user_meta_data
 
-    // Si c'est un vendeur, créer aussi son entrée dans la table vendeurs
-    if (role == 'VENDEUR') {
-      await _client.from('vendeurs').insert({
-        'id': user.id,
-        'nom_boutique': nomBoutique ?? 'Boutique de $prenom $nom',
-        if (description != null) 'description': description,
-      });
-    }
-
-    return UserModel(
-      id: user.id,
-      email: email,
-      nom: nom,
-      prenom: prenom,
-      role: role,
-    );
+    // Recharger le profil depuis la base (le trigger l'a créé)
+    final profile = await _getUserProfile(user.id);
+    return profile ?? UserModel.fromSupabaseAuth(user);
   }
 
   Future<void> logout() async {

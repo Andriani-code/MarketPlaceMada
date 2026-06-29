@@ -15,6 +15,13 @@ import 'package:marketplacemada/features/orders/presentation/pages/orders_list_s
 import 'package:marketplacemada/features/orders/presentation/pages/order_detail_screen.dart';
 import 'package:marketplacemada/features/checkout/presentation/pages/checkout_screen.dart';
 import 'package:marketplacemada/features/produits/presentation/pages/search_screen.dart';
+import 'package:marketplacemada/features/paiement/presentation/pages/paiement_flow_screen.dart';
+import 'package:marketplacemada/features/paiement/presentation/pages/artisan_verification_screen.dart';
+import 'package:marketplacemada/features/admin/presentation/pages/vendeur_validation_screen.dart';
+import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 
 class AppRoutes {
   static const String initial = '/';
@@ -33,9 +40,39 @@ class AppRoutes {
   static const String orderDetailScreen = '/order-detail-screen';
   static const String checkoutScreen = '/checkout-screen';
   static const String searchScreen = '/search-screen';
+  static const String paiementFlow = '/paiement-flow';
+  static const String artisanVerification = '/artisan-verification';
+  static const String vendeurValidation = '/vendeur-validation';
 
   static final GoRouter router = GoRouter(
     initialLocation: initial,
+    redirect: (context, state) {
+      // Vérifier l'état d'authentification
+      final authBloc = context.read<AuthBloc>();
+      final authState = authBloc.state;
+      final isAuth = authState is AuthAuthenticated;
+      final path = state.matchedLocation;
+
+      // Routes protégées : nécessitent une connexion
+      const protectedRoutes = {
+        AppRoutes.profileScreen,
+        AppRoutes.ordersListScreen,
+        AppRoutes.orderDetailScreen,
+        AppRoutes.checkoutScreen,
+        AppRoutes.personalInfoScreen,
+        AppRoutes.securityScreen,
+        AppRoutes.notificationsScreen,
+        AppRoutes.artisanVerification,
+        AppRoutes.vendeurValidation,
+        AppRoutes.paiementFlow,
+      };
+
+      if (protectedRoutes.contains(path) && !isAuth) {
+        return AppRoutes.loginScreen;
+      }
+
+      return null; // pas de redirect
+    },
     routes: [
       GoRoute(path: initial, builder: (context, state) => const HomeScreen()),
       GoRoute(path: homeScreen, builder: (context, state) => const HomeScreen()),
@@ -57,12 +94,42 @@ class AppRoutes {
       GoRoute(path: ordersListScreen, builder: (context, state) => const OrdersListScreen()),
       GoRoute(
         path: orderDetailScreen,
-        builder: (context, state) => OrderDetailScreen(
-          orderData: state.extra as Map<String, dynamic>?,
-        ),
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is Map<String, dynamic>) {
+            // Legacy support for old mock data navigation
+            return OrderDetailScreen(
+              commandeData: null,
+            );
+          }
+          return OrderDetailScreen(
+            commandeData: state.extra as CommandeEntity?,
+          );
+        },
       ),
       GoRoute(path: checkoutScreen, builder: (context, state) => const CheckoutScreen()),
       GoRoute(path: searchScreen, builder: (context, state) => const SearchScreen()),
+      GoRoute(
+        path: paiementFlow,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          return PaiementFlowScreen(
+            idCommande: (extra?['idCommande'] as int?) ?? 0,
+            idPaiement: (extra?['idPaiement'] as int?) ?? 0,
+            montant: (extra?['montant'] as double?) ?? 0,
+            modePaiement: (extra?['modePaiement'] as String?) ?? 'MVOLA',
+            idVendeur: (extra?['idVendeur'] as String?) ?? '',
+          );
+        },
+      ),
+      GoRoute(
+        path: artisanVerification,
+        builder: (context, state) => const ArtisanVerificationScreen(),
+      ),
+      GoRoute(
+        path: vendeurValidation,
+        builder: (context, state) => const VendeurValidationScreen(),
+      ),
     ],
   );
 }

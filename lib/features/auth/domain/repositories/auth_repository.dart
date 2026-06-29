@@ -8,6 +8,8 @@ abstract class AuthRepository {
     required String nom,
     required String prenom,
     String role = 'CLIENT',
+    String? telephone,
+    String? adresse,
     String? nomBoutique,
     String? description,
   });

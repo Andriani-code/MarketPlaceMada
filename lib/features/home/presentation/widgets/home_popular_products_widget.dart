@@ -14,6 +14,7 @@ import 'package:marketplacemada/features/produits/presentation/bloc/produit_stat
 import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
+import 'package:marketplacemada/shared/widgets/panier_vendor_conflict_handler.dart';
 
 class HomePopularProductsWidget extends StatefulWidget {
   final VoidCallback onProductTap;
@@ -34,54 +35,56 @@ class _HomePopularProductsWidgetState extends State<HomePopularProductsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProduitBloc, ProduitState>(
-      builder: (context, produitState) {
-        return BlocBuilder<FavoriBloc, FavoriState>(
-          builder: (context, favState) {
-            final favoris =
-                favState is FavoriLoaded ? favState.favoris : <FavoriEntity>[];
-            final favoriIds = favoris.map((f) => f.idProduit).toSet();
+    return PanierVendorConflictHandler(
+      child: BlocBuilder<ProduitBloc, ProduitState>(
+        builder: (context, produitState) {
+          return BlocBuilder<FavoriBloc, FavoriState>(
+            builder: (context, favState) {
+              final favoris =
+                  favState is FavoriLoaded ? favState.favoris : <FavoriEntity>[];
+              final favoriIds = favoris.map((f) => f.idProduit).toSet();
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Produits populaires',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A1A1A),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {},
-                        child: const Text(
-                          'Voir tout',
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Produits populaires',
                           style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.primary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1A1A1A),
                           ),
                         ),
-                      ),
-                    ],
+                        GestureDetector(
+                          onTap: () {},
+                          child: const Text(
+                            'Voir tout',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 220,
-                  child: _buildContent(produitState, favoriIds),
-                ),
-              ],
-            );
-          },
-        );
-      },
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 220,
+                    child: _buildContent(produitState, favoriIds),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -156,9 +159,10 @@ class _ProductCard extends StatelessWidget {
   void _addToCart(BuildContext context) {
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthAuthenticated) {
-      context.read<PanierBloc>().add(AddToPanier(
+      context.read<PanierBloc>().add(AddToPanierWithCheck(
         idClient: authState.user.id,
         idProduit: product.idProduit,
+        idVendeur: product.idVendeur,
       ));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -12,6 +12,8 @@ class SignupUseCase {
     required String nom,
     required String prenom,
     String role = 'CLIENT',
+    String? telephone,
+    String? adresse,
     String? nomBoutique,
     String? description,
   }) {
@@ -21,6 +23,8 @@ class SignupUseCase {
       nom: nom,
       prenom: prenom,
       role: role,
+      telephone: telephone,
+      adresse: adresse,
       nomBoutique: nomBoutique,
       description: description,
     );

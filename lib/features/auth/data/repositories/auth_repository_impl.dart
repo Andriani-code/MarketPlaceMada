@@ -22,6 +22,8 @@ class AuthRepositoryImpl implements AuthRepository {
     required String nom,
     required String prenom,
     String role = 'CLIENT',
+    String? telephone,
+    String? adresse,
     String? nomBoutique,
     String? description,
   }) async {
@@ -31,6 +33,8 @@ class AuthRepositoryImpl implements AuthRepository {
       nom: nom,
       prenom: prenom,
       role: role,
+      telephone: telephone,
+      adresse: adresse,
       nomBoutique: nomBoutique,
       description: description,
     );
