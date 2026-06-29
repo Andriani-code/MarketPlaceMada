@@ -21,6 +21,17 @@ import 'package:marketplacemada/features/favoris/domain/usecases/toggle_favori_v
 import 'package:marketplacemada/features/favoris/domain/usecases/check_favori_vendeur_usecase.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 
+// Panier
+import 'package:marketplacemada/features/panier/data/datasources/panier_remote_datasource.dart';
+import 'package:marketplacemada/features/panier/data/repositories/panier_repository_impl.dart';
+import 'package:marketplacemada/features/panier/domain/repositories/panier_repository.dart';
+import 'package:marketplacemada/features/panier/domain/usecases/get_panier_usecase.dart';
+import 'package:marketplacemada/features/panier/domain/usecases/add_panier_usecase.dart';
+import 'package:marketplacemada/features/panier/domain/usecases/remove_panier_usecase.dart';
+import 'package:marketplacemada/features/panier/domain/usecases/update_quantite_usecase.dart';
+import 'package:marketplacemada/features/panier/domain/usecases/clear_panier_usecase.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -89,6 +100,38 @@ Future<void> initDependencies() async {
       getFavorisVendeursUseCase: sl(),
       toggleFavoriVendeurUseCase: sl(),
       checkFavoriVendeurUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
+  // Panier
+  // ==========================================
+
+  // Data sources
+  sl.registerLazySingleton<PanierRemoteDataSource>(
+    () => PanierRemoteDataSource(sl()),
+  );
+
+  // Repository implementations
+  sl.registerLazySingleton<PanierRepository>(
+    () => PanierRepositoryImpl(sl()),
+  );
+
+  // Use cases
+  sl.registerLazySingleton(() => GetPanierUseCase(sl()));
+  sl.registerLazySingleton(() => AddPanierUseCase(sl()));
+  sl.registerLazySingleton(() => RemovePanierUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateQuantiteUseCase(sl()));
+  sl.registerLazySingleton(() => ClearPanierUseCase(sl()));
+
+  // Blocs
+  sl.registerFactory(
+    () => PanierBloc(
+      getPanierUseCase: sl(),
+      addPanierUseCase: sl(),
+      removePanierUseCase: sl(),
+      updateQuantiteUseCase: sl(),
+      clearPanierUseCase: sl(),
     ),
   );
 }

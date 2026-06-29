@@ -11,6 +11,7 @@ import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +52,7 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider<AuthBloc>(create: (_) => sl<AuthBloc>()),
         BlocProvider<FavoriBloc>(create: (_) => sl<FavoriBloc>()),
+        BlocProvider<PanierBloc>(create: (_) => sl<PanierBloc>()),
       ],
       child: _AuthListener(
         child: Sizer(

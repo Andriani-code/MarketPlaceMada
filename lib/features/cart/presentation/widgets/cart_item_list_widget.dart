@@ -1,15 +1,17 @@
-
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/features/panier/domain/entities/panier_entity.dart';
 
 class CartItemListWidget extends StatelessWidget {
-  final List<Map<String, dynamic>> cartItems;
-  final Function(int, int) onQuantityChange;
-  final Function(int) onRemove;
-  final Function(int, bool) onToggle;
+  final List<PanierEntity> panierItems;
+  final Set<int> selectedIds;
+  final Function(PanierEntity, int) onQuantityChange;
+  final Function(PanierEntity) onRemove;
+  final Function(PanierEntity, bool) onToggle;
 
   const CartItemListWidget({
     super.key,
-    required this.cartItems,
+    required this.panierItems,
+    required this.selectedIds,
     required this.onQuantityChange,
     required this.onRemove,
     required this.onToggle,
@@ -20,12 +22,14 @@ class CartItemListWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
-        children: List.generate(cartItems.length, (index) {
+        children: List.generate(panierItems.length, (index) {
+          final item = panierItems[index];
           return _CartItemCard(
-            item: cartItems[index],
-            onQuantityChange: (delta) => onQuantityChange(index, delta),
-            onRemove: () => onRemove(index),
-            onToggle: (val) => onToggle(index, val),
+            item: item,
+            isSelected: selectedIds.contains(item.idProduit),
+            onQuantityChange: (delta) => onQuantityChange(item, delta),
+            onRemove: () => onRemove(item),
+            onToggle: (val) => onToggle(item, val),
           );
         }),
       ),
@@ -34,13 +38,15 @@ class CartItemListWidget extends StatelessWidget {
 }
 
 class _CartItemCard extends StatelessWidget {
-  final Map<String, dynamic> item;
+  final PanierEntity item;
+  final bool isSelected;
   final Function(int) onQuantityChange;
   final VoidCallback onRemove;
   final Function(bool) onToggle;
 
   const _CartItemCard({
     required this.item,
+    required this.isSelected,
     required this.onQuantityChange,
     required this.onRemove,
     required this.onToggle,
@@ -56,9 +62,7 @@ class _CartItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSelected = item['isSelected'] as bool;
-    final quantity = item['quantity'] as int;
-    final price = item['price'] as int;
+    final imageUrl = item.imageUrl ?? '';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -108,11 +112,10 @@ class _CartItemCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: CustomImageWidget(
-              imageUrl: item['imageUrl'] as String,
+              imageUrl: imageUrl,
               width: 72,
               height: 72,
               fit: BoxFit.cover,
-              semanticLabel: item['semanticLabel'] as String,
             ),
           ),
           const SizedBox(width: 12),
@@ -126,7 +129,7 @@ class _CartItemCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        item['name'] as String,
+                        item.nomProduit ?? 'Produit',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -152,7 +155,7 @@ class _CartItemCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  item['category'] as String,
+                  'Quantité: ${item.quantite}',
                   style: const TextStyle(
                     fontSize: 11,
                     color: Color(0xFF888888),
@@ -163,7 +166,7 @@ class _CartItemCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${_formatPrice(price)} Ar',
+                      '${item.prixProduit != null ? _formatPrice(item.prixProduit!.toInt()) : '---'} Ar',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -180,7 +183,7 @@ class _CartItemCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           child: Text(
-                            '$quantity',
+                            '${item.quantite}',
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,

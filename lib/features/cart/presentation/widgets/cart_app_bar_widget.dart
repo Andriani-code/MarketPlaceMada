@@ -5,8 +5,9 @@ import 'package:marketplacemada/app/router/app_router.dart';
 
 class CartAppBarWidget extends StatelessWidget {
   final int itemCount;
+  final VoidCallback? onNotificationTap;
 
-  const CartAppBarWidget({super.key, required this.itemCount});
+  const CartAppBarWidget({super.key, required this.itemCount, this.onNotificationTap});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +42,7 @@ class CartAppBarWidget extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               InkWell(
-                onTap: () => context.push(AppRoutes.notificationsScreen),
+                onTap: onNotificationTap ?? () => context.push(AppRoutes.notificationsScreen),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding: const EdgeInsets.all(4),
