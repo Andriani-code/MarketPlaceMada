@@ -65,7 +65,7 @@ class CartAppBarWidget extends StatelessWidget {
                   ),
                   child: const Center(
                     child: Text(
-                      '3',
+                      '0',
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
