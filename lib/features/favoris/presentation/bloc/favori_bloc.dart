@@ -9,6 +9,7 @@ import 'package:marketplacemada/features/favoris/domain/usecases/toggle_favori_v
 import 'package:marketplacemada/features/favoris/domain/usecases/check_favori_vendeur_usecase.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_state.dart';
+import 'package:marketplacemada/shared/utils/network_error_helper.dart';
 
 class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
   final GetFavorisUseCase getFavorisUseCase;
@@ -51,7 +52,7 @@ class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
           : <FavoriVendeurEntity>[];
       emit(FavoriLoaded(favoris: favoris, favorisVendeurs: currentVendeurs));
     } catch (e) {
-      emit(FavoriError('Erreur lors du chargement des favoris.'));
+      emit(FavoriError(mapErrorToMessage(e, 'Erreur lors du chargement des favoris.')));
     }
   }
 
@@ -67,7 +68,7 @@ class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
           : <FavoriVendeurEntity>[];
       emit(FavoriLoaded(favoris: favoris, favorisVendeurs: currentVendeurs));
     } catch (e) {
-      emit(FavoriError('Erreur lors de la mise à jour des favoris.'));
+      emit(FavoriError(mapErrorToMessage(e, 'Erreur lors de la mise à jour des favoris.')));
     }
   }
 
@@ -89,7 +90,7 @@ class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
         isFavori: isFav,
       ));
     } catch (e) {
-      emit(FavoriError('Erreur lors de la vérification.'));
+      emit(FavoriError(mapErrorToMessage(e, 'Erreur lors de la vérification.')));
     }
   }
 
@@ -107,7 +108,7 @@ class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
           : <FavoriEntity>[];
       emit(FavoriLoaded(favoris: currentFavoris, favorisVendeurs: vendeurs));
     } catch (e) {
-      emit(FavoriError('Erreur lors du chargement des favoris vendeurs.'));
+      emit(FavoriError(mapErrorToMessage(e, 'Erreur lors du chargement des favoris vendeurs.')));
     }
   }
 
@@ -123,7 +124,7 @@ class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
           : <FavoriEntity>[];
       emit(FavoriLoaded(favoris: currentFavoris, favorisVendeurs: vendeurs));
     } catch (e) {
-      emit(FavoriError('Erreur lors de la mise à jour des favoris vendeurs.'));
+      emit(FavoriError(mapErrorToMessage(e, 'Erreur lors de la mise à jour des favoris vendeurs.')));
     }
   }
 
@@ -148,7 +149,7 @@ class FavoriBloc extends Bloc<FavoriEvent, FavoriState> {
         isFavoriVendeur: isFav,
       ));
     } catch (e) {
-      emit(FavoriError('Erreur lors de la vérification du vendeur.'));
+      emit(FavoriError(mapErrorToMessage(e, 'Erreur lors de la vérification du vendeur.')));
     }
   }
 

@@ -5,6 +5,7 @@ import 'package:marketplacemada/features/auth/domain/usecases/logout_usecase.dar
 import 'package:marketplacemada/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:marketplacemada/shared/utils/network_error_helper.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LoginUseCase loginUseCase;
@@ -33,7 +34,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       emit(AuthAuthenticated(user));
     } catch (e) {
-      emit(AuthError('Identifiants incorrects. Veuillez réessayer.'));
+      emit(AuthError(mapErrorToMessage(e, 'Identifiants incorrects. Veuillez réessayer.')));
     }
   }
 
@@ -48,7 +49,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       emit(AuthAuthenticated(user));
     } catch (e) {
-      emit(AuthError("Échec de l'inscription. Veuillez réessayer."));
+      emit(AuthError(mapErrorToMessage(e, "Échec de l'inscription. Veuillez réessayer.")));
     }
   }
 
@@ -58,7 +59,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await logoutUseCase();
       emit(AuthUnauthenticated());
     } catch (e) {
-      emit(AuthError('Erreur lors de la déconnexion.'));
+      emit(AuthError(mapErrorToMessage(e, 'Erreur lors de la déconnexion.')));
     }
   }
 
