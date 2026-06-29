@@ -10,6 +10,9 @@ import '../../../panier/presentation/bloc/panier_event.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../domain/entities/produit_entity.dart';
+import '../../presentation/bloc/produit_bloc.dart';
+import '../../presentation/bloc/produit_event.dart';
+import '../../presentation/bloc/produit_state.dart';
 
 class ProductDetailPage extends StatefulWidget {
   final ProduitEntity product;
@@ -29,7 +32,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
   final PageController _pageController = PageController();
 
-  // Mock data for elements not yet fully integrated in ProduitEntity
+  // Mock data for fallback
   final List<Map<String, dynamic>> _mockImages = [
     {
       'url': 'https://img.rocket.new/generatedImages/rocket_gen_img_1d384e371-1777109344743.png',
@@ -45,6 +48,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     },
   ];
 
+  // Mock reviews for now, as there's no review entity/bloc yet
   final List<Map<String, dynamic>> _mockReviews = [
     {
       'nom': 'Miora R.',
@@ -151,8 +155,35 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    context.read<ProduitBloc>().add(LoadProduitDetails(widget.product.idProduit));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final images = _mockImages;
+    return BlocBuilder<ProduitBloc, ProduitState>(
+      builder: (context, state) {
+        if (state is ProduitLoading) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        } else if (state is ProduitDetailError) {
+          return Scaffold(
+            body: Center(child: Text(state.message)),
+          );
+        } else if (state is ProduitDetailLoaded) {
+          return _buildProductDetail(state.produit);
+        }
+
+        // Fallback to provided product if bloc hasn't loaded yet or failed
+        return _buildProductDetail(widget.product);
+      },
+    );
+  }
+
+  Widget _buildProductDetail(ProduitEntity product) {
+    final images = product.imageUrl != null ? [product.imageUrl!] : _mockImages.map((e) => e['url'] as String).toList();
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
@@ -252,26 +283,26 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildProductInfoSection(),
+                    _buildProductInfoSection(product),
                     const SizedBox(height: 12),
-                    _buildDescriptionSection(),
+                    _buildDescriptionSection(product.description ?? ''),
                     const SizedBox(height: 12),
-                    _buildVendorSection(),
+                    _buildVendorSection(product),
                     const SizedBox(height: 12),
-                    _buildRatingsSection(),
+                    _buildRatingsSection(product),
                     const SizedBox(height: 100),
                   ],
                 ),
               ),
             ],
           ),
-          Positioned(bottom: 0, left: 0, right: 0, child: _buildBottomBar()),
+          Positioned(bottom: 0, left: 0, right: 0, child: _buildBottomBar(product)),
         ],
       ),
     );
   }
 
-  Widget _buildImageCarousel(List<Map<String, dynamic>> images) {
+  Widget _buildImageCarousel(List<String> images) {
     return Stack(
       children: [
         PageView.builder(
@@ -280,9 +311,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           onPageChanged: (i) => setState(() => _currentImageIndex = i),
           itemBuilder: (context, index) {
             return Image.network(
-              images[index]['url'] as String,
+              images[index],
               fit: BoxFit.cover,
-              semanticLabel: images[index]['label'] as String,
               errorBuilder: (_, __, ___) => Container(
                 color: Colors.grey.shade100,
                 child: Icon(
@@ -316,60 +346,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             }),
           ),
         ),
-        Positioned(
-          bottom: 36,
-          right: 12,
-          child: Column(
-            children: List.generate(images.length, (i) {
-              return GestureDetector(
-                onTap: () {
-                  _pageController.animateToPage(
-                    i,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutCubic,
-                  );
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.only(bottom: 6),
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: _currentImageIndex == i
-                          ? AppTheme.primary
-                          : Colors.white,
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(40),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: Image.network(
-                      images[i]['url'] as String,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          Container(color: Colors.grey.shade200),
-                    ),
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
       ],
     );
   }
 
-  Widget _buildProductInfoSection() {
-    final stock = widget.product.stock;
+  Widget _buildProductInfoSection(ProduitEntity product) {
+    final stock = product.stock;
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
@@ -383,7 +365,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              'Artisanat', // Fallback if category not detailed in entity
+              'Artisanat',
               style: GoogleFonts.dmSans(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -393,7 +375,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           ),
           const SizedBox(height: 10),
           Text(
-            widget.product.nom,
+            product.nom,
             style: GoogleFonts.dmSans(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -406,7 +388,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                _formatPrice(widget.product.prix),
+                _formatPrice(product.prix),
                 style: GoogleFonts.dmSans(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -440,7 +422,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           Row(
             children: [
               ...List.generate(5, (i) {
-                final note = widget.product.noteMoyenne ?? 0;
+                final note = product.noteMoyenne ?? 0;
                 return Icon(
                   i < note.floor()
                       ? Icons.star_rounded
@@ -453,7 +435,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               }),
               const SizedBox(width: 6),
               Text(
-                '${widget.product.noteMoyenne?.toStringAsFixed(1) ?? '0.0'}',
+                '${product.noteMoyenne?.toStringAsFixed(1) ?? '0.0'}',
                 style: GoogleFonts.dmSans(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -462,7 +444,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               ),
               const SizedBox(width: 4),
               Text(
-                '(${widget.product.nombreAvis ?? 0} avis)',
+                '(${product.nombreAvis ?? 0} avis)',
                 style: GoogleFonts.dmSans(
                   fontSize: 13,
                   color: Colors.grey.shade500,
@@ -523,8 +505,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
-  Widget _buildDescriptionSection() {
-    final description = widget.product.description ?? 'Aucune description disponible.';
+  Widget _buildDescriptionSection(String description) {
     final isLong = description.length > 200;
 
     return Container(
@@ -587,7 +568,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
-  Widget _buildVendorSection() {
+  Widget _buildVendorSection(ProduitEntity product) {
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
@@ -620,7 +601,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     color: AppTheme.primaryContainer,
                     alignment: Alignment.center,
                     child: Text(
-                      (widget.product.nomVendeur ?? 'V').substring(0, 1),
+                      (product.nomVendeur ?? 'V').substring(0, 1),
                       style: GoogleFonts.dmSans(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -636,7 +617,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.product.nomVendeur ?? 'Vendeur inconnu',
+                      product.nomVendeur ?? 'Vendeur inconnu',
                       style: GoogleFonts.dmSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -646,7 +627,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.star_rounded,
                           color: AppTheme.accent,
                           size: 14,
@@ -703,9 +684,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
-  Widget _buildRatingsSection() {
-    final note = widget.product.noteMoyenne ?? 0;
-    final nbAvis = widget.product.nombreAvis ?? 0;
+  Widget _buildRatingsSection(ProduitEntity product) {
+    final note = product.noteMoyenne ?? 0;
+    final nbAvis = product.nombreAvis ?? 0;
 
     return Container(
       color: Colors.white,
@@ -911,9 +892,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
-  Widget _buildBottomBar() {
-    final stock = widget.product.stock;
-    final total = widget.product.prix * _quantity;
+  Widget _buildBottomBar(ProduitEntity product) {
+    final stock = product.stock;
+    final total = product.prix * _quantity;
 
     return Container(
       decoration: BoxDecoration(

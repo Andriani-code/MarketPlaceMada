@@ -29,3 +29,21 @@ class ProduitError extends ProduitState {
   @override
   List<Object?> get props => [message];
 }
+
+class ProduitDetailLoaded extends ProduitState {
+  final ProduitEntity produit;
+
+  const ProduitDetailLoaded({required this.produit});
+
+  @override
+  List<Object?> get props => [produit];
+}
+
+class ProduitDetailError extends ProduitState {
+  final String message;
+
+  const ProduitDetailError(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}

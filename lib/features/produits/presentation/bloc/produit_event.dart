@@ -35,3 +35,12 @@ class SearchProduits extends ProduitEvent {
   @override
   List<Object?> get props => [query, limit];
 }
+
+class LoadProduitDetails extends ProduitEvent {
+  final int idProduit;
+
+  const LoadProduitDetails(this.idProduit);
+
+  @override
+  List<Object?> get props => [idProduit];
+}

@@ -39,6 +39,7 @@ import 'package:marketplacemada/features/produits/domain/repositories/produit_re
 import 'package:marketplacemada/features/produits/domain/usecases/get_produits_populaires_usecase.dart';
 import 'package:marketplacemada/features/produits/domain/usecases/get_produits_by_categorie_usecase.dart';
 import 'package:marketplacemada/features/produits/domain/usecases/search_produits_usecase.dart';
+import 'package:marketplacemada/features/produits/domain/usecases/get_produit_by_id_usecase.dart';
 import 'package:marketplacemada/features/produits/presentation/bloc/produit_bloc.dart';
 
 // Categories
@@ -171,11 +172,13 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => GetProduitsPopulairesUseCase(sl()));
   sl.registerLazySingleton(() => GetProduitsByCategorieUseCase(sl()));
   sl.registerLazySingleton(() => SearchProduitsUseCase(sl()));
+  sl.registerLazySingleton(() => GetProduitByIdUseCase(sl()));
   sl.registerFactory(
     () => ProduitBloc(
       getProduitsPopulairesUseCase: sl(),
       getProduitsByCategorieUseCase: sl(),
       searchProduitsUseCase: sl(),
+      getProduitByIdUseCase: sl(),
     ),
   );
 
