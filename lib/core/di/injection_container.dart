@@ -16,6 +16,9 @@ import 'package:marketplacemada/features/favoris/domain/repositories/favori_repo
 import 'package:marketplacemada/features/favoris/domain/usecases/get_favoris_usecase.dart';
 import 'package:marketplacemada/features/favoris/domain/usecases/toggle_favori_usecase.dart';
 import 'package:marketplacemada/features/favoris/domain/usecases/check_favori_usecase.dart';
+import 'package:marketplacemada/features/favoris/domain/usecases/get_favoris_vendeurs_usecase.dart';
+import 'package:marketplacemada/features/favoris/domain/usecases/toggle_favori_vendeur_usecase.dart';
+import 'package:marketplacemada/features/favoris/domain/usecases/check_favori_vendeur_usecase.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 
 final sl = GetIt.instance;
@@ -73,6 +76,9 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => GetFavorisUseCase(sl()));
   sl.registerLazySingleton(() => ToggleFavoriUseCase(sl()));
   sl.registerLazySingleton(() => CheckFavoriUseCase(sl()));
+  sl.registerLazySingleton(() => GetFavorisVendeursUseCase(sl()));
+  sl.registerLazySingleton(() => ToggleFavoriVendeurUseCase(sl()));
+  sl.registerLazySingleton(() => CheckFavoriVendeurUseCase(sl()));
 
   // Blocs
   sl.registerFactory(
@@ -80,6 +86,9 @@ Future<void> initDependencies() async {
       getFavorisUseCase: sl(),
       toggleFavoriUseCase: sl(),
       checkFavoriUseCase: sl(),
+      getFavorisVendeursUseCase: sl(),
+      toggleFavoriVendeurUseCase: sl(),
+      checkFavoriVendeurUseCase: sl(),
     ),
   );
 }

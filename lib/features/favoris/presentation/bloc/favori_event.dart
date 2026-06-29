@@ -7,6 +7,8 @@ abstract class FavoriEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+// ========== PRODUITS ==========
+
 class LoadFavoris extends FavoriEvent {
   final String idClient;
 
@@ -34,4 +36,41 @@ class CheckFavori extends FavoriEvent {
 
   @override
   List<Object?> get props => [idClient, idProduit];
+}
+
+// ========== VENDEURS ==========
+
+class LoadFavorisVendeurs extends FavoriEvent {
+  final String idClient;
+
+  const LoadFavorisVendeurs(this.idClient);
+
+  @override
+  List<Object?> get props => [idClient];
+}
+
+class ToggleFavoriVendeur extends FavoriEvent {
+  final String idClient;
+  final String idVendeur;
+
+  const ToggleFavoriVendeur({
+    required this.idClient,
+    required this.idVendeur,
+  });
+
+  @override
+  List<Object?> get props => [idClient, idVendeur];
+}
+
+class CheckFavoriVendeur extends FavoriEvent {
+  final String idClient;
+  final String idVendeur;
+
+  const CheckFavoriVendeur({
+    required this.idClient,
+    required this.idVendeur,
+  });
+
+  @override
+  List<Object?> get props => [idClient, idVendeur];
 }

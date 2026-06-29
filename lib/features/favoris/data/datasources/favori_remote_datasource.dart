@@ -1,10 +1,13 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:marketplacemada/features/favoris/data/models/favori_model.dart';
+import 'package:marketplacemada/features/favoris/data/models/favori_vendeur_model.dart';
 
 class FavoriRemoteDataSource {
   final supabase.SupabaseClient _client;
 
   FavoriRemoteDataSource(this._client);
+
+  // ========== PRODUITS ==========
 
   Future<List<FavoriModel>> getFavoris(String idClient) async {
     final response = await _client
@@ -14,7 +17,7 @@ class FavoriRemoteDataSource {
           id_client,
           id_produit,
           date_ajout,
-          produits!inner(
+          produits(
             nom,
             prix,
             images_produits(image_url)
@@ -57,7 +60,6 @@ class FavoriRemoteDataSource {
   }
 
   Future<void> toggleFavori(String idClient, int idProduit) async {
-    // Check if exists
     final existing = await _client
         .from('favoris')
         .select('id_favori')
@@ -66,17 +68,71 @@ class FavoriRemoteDataSource {
         .maybeSingle();
 
     if (existing != null) {
-      // Remove
       await _client
           .from('favoris')
           .delete()
           .eq('id_client', idClient)
           .eq('id_produit', idProduit);
     } else {
-      // Add
       await _client.from('favoris').insert({
         'id_client': idClient,
         'id_produit': idProduit,
+      });
+    }
+  }
+
+  // ========== VENDEURS ==========
+
+  Future<List<FavoriVendeurModel>> getFavorisVendeurs(String idClient) async {
+    final response = await _client
+        .from('favoris_vendeurs')
+        .select('''
+          id_favori_vendeur,
+          id_client,
+          id_vendeur,
+          date_ajout,
+          vendeurs(
+            nom_boutique,
+            description,
+            logo_boutique
+          )
+        ''')
+        .eq('id_client', idClient)
+        .order('date_ajout', ascending: false);
+
+    return response
+        .map((json) => FavoriVendeurModel.fromSupabase(json))
+        .toList();
+  }
+
+  Future<bool> isFavoriVendeur(String idClient, String idVendeur) async {
+    final response = await _client
+        .from('favoris_vendeurs')
+        .select('id_favori_vendeur')
+        .eq('id_client', idClient)
+        .eq('id_vendeur', idVendeur);
+
+    return response.isNotEmpty;
+  }
+
+  Future<void> toggleFavoriVendeur(String idClient, String idVendeur) async {
+    final existing = await _client
+        .from('favoris_vendeurs')
+        .select('id_favori_vendeur')
+        .eq('id_client', idClient)
+        .eq('id_vendeur', idVendeur)
+        .maybeSingle();
+
+    if (existing != null) {
+      await _client
+          .from('favoris_vendeurs')
+          .delete()
+          .eq('id_client', idClient)
+          .eq('id_vendeur', idVendeur);
+    } else {
+      await _client.from('favoris_vendeurs').insert({
+        'id_client': idClient,
+        'id_vendeur': idVendeur,
       });
     }
   }
