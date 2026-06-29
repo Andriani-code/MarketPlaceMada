@@ -19,13 +19,15 @@ class ProfileAddressesWidget extends StatelessWidget {
         final adresses = state is AdressesLoaded ? state.adresses : <AdresseEntity>[];
         final principale = adresses.firstWhere(
           (a) => a.estPrincipale,
-          orElse: () => adresses.isNotEmpty ? adresses.first : AdresseEntity(
-            idAdresse: 0,
-            idClient: '',
-            libelle: 'Aucune adresse',
-            adresse: 'Veuillez ajouter une adresse de livraison.',
-            estPrincipale: false,
-          ),
+          orElse: () => adresses.isNotEmpty
+              ? adresses.first
+              : AdresseEntity(
+                  idAdresse: 0,
+                  idClient: '',
+                  libelle: 'Aucune adresse',
+                  adresse: 'Veuillez ajouter une adresse de livraison.',
+                  estPrincipale: false,
+                ),
         );
 
         if (adresses.isEmpty) {
