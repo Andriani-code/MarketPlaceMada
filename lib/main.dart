@@ -1,31 +1,37 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:marketplacemada/shared/widgets/custom_error_widget.dart';
 
 import 'package:marketplacemada/app/router/app_router.dart';
+import 'package:marketplacemada/core/di/injection_container.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await Supabase.initialize(
+    url: 'https://votre-projet.supabase.co',
+    publishableKey: 'votre-anon-key',
+  );
+
+  await initDependencies();
+
   bool hasShownError = false;
 
-  // Custom error handling
   ErrorWidget.builder = (FlutterErrorDetails details) {
     if (!hasShownError) {
       hasShownError = true;
-
-      // Reset flag after 3 seconds to allow error widget on new screens
       Future.delayed(Duration(seconds: 5), () {
         hasShownError = false;
       });
-
       return CustomErrorWidget(errorDetails: details);
     }
     return SizedBox.shrink();
   };
 
-  // Device orientation lock
   Future.wait([
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
   ]).then((value) {
@@ -38,27 +44,30 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Sizer(
-      builder: (context, orientation, screenType) {
-        return MaterialApp.router(
-          title: 'marketplacemada',
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: ThemeMode.light,
-          routerConfig: AppRoutes.router,
-          // NEVER REMOVE OR MODIFY
-          builder: (context, child) {
-            return MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(1.0)),
-              child: child!,
-            );
-          },
-
-          debugShowCheckedModeBanner: false,
-        );
-      },
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>(create: (_) => sl<AuthBloc>()),
+      ],
+      child: Sizer(
+        builder: (context, orientation, screenType) {
+          return MaterialApp.router(
+            title: 'marketplacemada',
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: ThemeMode.light,
+            routerConfig: AppRoutes.router,
+            builder: (context, child) {
+              return MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(1.0)),
+                child: child!,
+              );
+            },
+            debugShowCheckedModeBanner: false,
+          );
+        },
+      ),
     );
   }
 }

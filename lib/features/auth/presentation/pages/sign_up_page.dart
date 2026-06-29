@@ -1,6 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/app/router/app_router.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -11,487 +15,223 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  final _prenomController = TextEditingController();
   final _nomController = TextEditingController();
+  final _prenomController = TextEditingController();
   final _emailController = TextEditingController();
-  final _telephoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
-  bool _acceptTerms = false;
-  bool _isLoading = false;
 
   late AnimationController _animController;
-  late Animation<double> _logoScale;
-  late Animation<double> _logoFade;
-  late Animation<Offset> _formSlide;
-  late Animation<double> _formFade;
+  late Animation<double> _fadeAnim;
+  late Animation<Offset> _slideAnim;
 
   @override
   void initState() {
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 600),
     );
-    _logoScale = Tween<double>(begin: 0.7, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
-      ),
+    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOut),
     );
-    _logoFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
-      ),
-    );
-    _formSlide = Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero)
-        .animate(
-          CurvedAnimation(
-            parent: _animController,
-            curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic),
-          ),
-        );
-    _formFade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
-      ),
-    );
-    Future.microtask(() => _animController.forward());
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(0, 0.06),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic));
+    _animController.forward();
   }
 
   @override
   void dispose() {
     _animController.dispose();
-    _prenomController.dispose();
     _nomController.dispose();
+    _prenomController.dispose();
     _emailController.dispose();
-    _telephoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
-  void _handleSignUp() async {
+  void _handleSignup() {
     if (!_formKey.currentState!.validate()) return;
-    if (!_acceptTerms) {
+    if (_passwordController.text != _confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Veuillez accepter les conditions d\'utilisation',
-            style: GoogleFonts.dmSans(),
-          ),
+          content: const Text('Les mots de passe ne correspondent pas.'),
           backgroundColor: AppTheme.error,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          margin: const EdgeInsets.all(16),
         ),
       );
       return;
     }
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 1200));
-    setState(() => _isLoading = false);
-    if (mounted) {
-      context.pushReplacement(AppRoutes.homeScreen);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isTablet = size.width >= 600;
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          Positioned(
-            right: -40,
-            bottom: 100,
-            child: Opacity(
-              opacity: 0.07,
-              child: Icon(Icons.eco_rounded, size: 260, color: AppTheme.primary),
-            ),
-          ),
-          Positioned(
-            left: -30,
-            top: 80,
-            child: Opacity(
-              opacity: 0.05,
-              child: Icon(
-                Icons.local_florist_rounded,
-                size: 180,
-                color: AppTheme.accent,
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isTablet ? (size.width - 480) / 2 : 24,
-                  vertical: 24,
-                ),
-                child: isTablet
-                    ? Container(
-                        width: 480,
-                        padding: const EdgeInsets.all(40),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(20),
-                              blurRadius: 24,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: _buildContent(),
-                      )
-                    : _buildContent(),
-              ),
-            ),
-          ),
-        ],
+    context.read<AuthBloc>().add(
+      SignupEvent(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        nom: _nomController.text.trim(),
+        prenom: _prenomController.text.trim(),
       ),
     );
   }
 
-  Widget _buildContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: GestureDetector(
-            onTap: () => context.pop(),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: const Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 18,
-                color: Color(0xFF1A1A1A),
-              ),
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthAuthenticated) {
+          context.pushReplacement(AppRoutes.homeScreen);
+        } else if (state is AuthError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppTheme.error,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              margin: const EdgeInsets.all(16),
             ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        FadeTransition(
-          opacity: _logoFade,
-          child: ScaleTransition(
-            scale: _logoScale,
+          );
+        }
+      },
+      builder: (context, state) {
+        final isLoading = state is AuthLoading;
+
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: SafeArea(
             child: Center(
-              child: CustomImageWidget(
-                imageUrl: 'assets/logos/logo.png',
-                height: 72,
-                width: 72,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        SlideTransition(
-          position: _formSlide,
-          child: FadeTransition(
-            opacity: _formFade,
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Créer un compte',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1A1A1A),
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Rejoignez la communauté MarketplaceMada',
-                    style: GoogleFonts.dmSans(
-                      fontSize: 13,
-                      color: Colors.grey.shade500,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 28),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildField(
-                          label: 'Prénom',
-                          controller: _prenomController,
-                          hint: 'Jean',
-                          icon: Icons.person_outline_rounded,
-                          validator: (v) => (v == null || v.isEmpty) ? 'Requis' : null,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildField(
-                          label: 'Nom',
-                          controller: _nomController,
-                          hint: 'Rakoto',
-                          icon: Icons.person_outline_rounded,
-                          validator: (v) => (v == null || v.isEmpty) ? 'Requis' : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildField(
-                    label: 'Email',
-                    controller: _emailController,
-                    hint: 'votre@email.com',
-                    icon: Icons.mail_outline_rounded,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Requis';
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) {
-                        return 'Email invalide';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  _buildField(
-                    label: 'Téléphone',
-                    controller: _telephoneController,
-                    hint: '+261 34 00 000 00',
-                    icon: Icons.phone_outlined,
-                    keyboardType: TextInputType.phone,
-                    validator: (v) => (v == null || v.isEmpty) ? 'Requis' : null,
-                  ),
-                  const SizedBox(height: 16),
-                  _buildPasswordField(
-                    label: 'Mot de passe',
-                    controller: _passwordController,
-                    hint: 'Minimum 6 caractères',
-                    obscure: _obscurePassword,
-                    onToggle: () => setState(() => _obscurePassword = !_obscurePassword),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Requis';
-                      if (v.length < 6) return 'Minimum 6 caractères';
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  _buildPasswordField(
-                    label: 'Confirmer le mot de passe',
-                    controller: _confirmPasswordController,
-                    hint: 'Répétez le mot de passe',
-                    obscure: _obscureConfirm,
-                    onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Requis';
-                      if (v != _passwordController.text) {
-                        return 'Les mots de passe ne correspondent pas';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  GestureDetector(
-                    onTap: () => setState(() => _acceptTerms = !_acceptTerms),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            color: _acceptTerms ? AppTheme.primary : Colors.white,
-                            borderRadius: BorderRadius.circular(5),
-                            border: Border.all(
-                              color: _acceptTerms ? AppTheme.primary : Colors.grey.shade400,
-                              width: 1.5,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                child: FadeTransition(
+                  opacity: _fadeAnim,
+                  child: SlideTransition(
+                    position: _slideAnim,
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 8),
+                          Center(
+                            child: CustomImageWidget(
+                              imageUrl: 'assets/logos/logo.png',
+                              height: 70,
+                              width: 70,
+                              fit: BoxFit.contain,
                             ),
                           ),
-                          child: _acceptTerms ? const Icon(Icons.check_rounded, size: 14, color: Colors.white) : null,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: RichText(
-                            text: TextSpan(
-                              style: GoogleFonts.dmSans(fontSize: 13, color: Colors.grey.shade600),
-                              children: [
-                                const TextSpan(text: "J'accepte les "),
-                                TextSpan(
-                                  text: "conditions d'utilisation",
-                                  style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.primary),
-                                ),
-                                const TextSpan(text: ' et la '),
-                                TextSpan(
-                                  text: 'politique de confidentialité',
-                                  style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.primary),
-                                ),
-                              ],
-                            ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Créer un compte',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A)),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  SizedBox(
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _handleSignUp,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        disabledBackgroundColor: AppTheme.primary.withAlpha(153),
-                      ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Rejoignez MarketplaceMada et découvrez\nl\'artisanat malgache.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 14, color: Colors.grey.shade600, height: 1.4),
+                          ),
+                          const SizedBox(height: 24),
+                          _buildField(label: 'Nom', controller: _nomController, icon: Icons.badge_outlined),
+                          const SizedBox(height: 12),
+                          _buildField(label: 'Prénom', controller: _prenomController, icon: Icons.badge_outlined),
+                          const SizedBox(height: 12),
+                          _buildField(label: 'Email', controller: _emailController, icon: Icons.mail_outline_rounded, keyboardType: TextInputType.emailAddress),
+                          const SizedBox(height: 12),
+                          _buildPasswordField(label: 'Mot de passe', controller: _passwordController, obscure: _obscurePassword, onToggle: () => setState(() => _obscurePassword = !_obscurePassword)),
+                          const SizedBox(height: 12),
+                          _buildPasswordField(label: 'Confirmer le mot de passe', controller: _confirmPasswordController, obscure: _obscureConfirm, onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm)),
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            height: 52,
+                            child: ElevatedButton(
+                              onPressed: isLoading ? null : _handleSignup,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppTheme.primary,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
-                            )
-                          : Text(
-                              "S'inscrire",
-                              style: GoogleFonts.dmSans(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                              child: isLoading
+                                  ? const CircularProgressIndicator(color: Colors.white)
+                                  : const Text("S'inscrire", style: TextStyle(fontSize: 16, color: Colors.white)),
                             ),
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text('Déjà un compte ? ', style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
+                              GestureDetector(
+                                onTap: () => context.go(AppRoutes.loginScreen),
+                                child: const Text('Se connecter', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primary)),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 32),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('Déjà un compte ? ', style: GoogleFonts.dmSans(fontSize: 14, color: Colors.grey.shade600)),
-                      GestureDetector(
-                        onTap: () => context.pop(),
-                        child: Text(
-                          'Se connecter',
-                          style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primary),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 
   Widget _buildField({
     required String label,
     required TextEditingController controller,
-    required String hint,
     required IconData icon,
     TextInputType keyboardType = TextInputType.text,
-    String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.dmSans(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF1A1A1A),
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          style: GoogleFonts.dmSans(fontSize: 14),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: GoogleFonts.dmSans(color: Colors.grey.shade400, fontSize: 13),
-            prefixIcon: Icon(icon, color: Colors.grey.shade400, size: 18),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.primary, width: 1.5)),
-            errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.error)),
-            focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.error, width: 1.5)),
-          ),
-          validator: validator,
-        ),
-      ],
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: Colors.grey.shade400, size: 20),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ),
+      validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
     );
   }
 
   Widget _buildPasswordField({
     required String label,
     required TextEditingController controller,
-    required String hint,
     required bool obscure,
     required VoidCallback onToggle,
-    String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.dmSans(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF1A1A1A),
-          ),
+    return TextFormField(
+      controller: controller,
+      obscureText: obscure,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 20),
+        suffixIcon: IconButton(
+          icon: Icon(obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.grey.shade400, size: 20),
+          onPressed: onToggle,
         ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          obscureText: obscure,
-          style: GoogleFonts.dmSans(fontSize: 14),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: GoogleFonts.dmSans(color: Colors.grey.shade400, fontSize: 13),
-            prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 18),
-            suffixIcon: IconButton(
-              icon: Icon(
-                obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                color: Colors.grey.shade400,
-                size: 18,
-              ),
-              onPressed: onToggle,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.primary, width: 1.5)),
-            errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.error)),
-            focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.error, width: 1.5)),
-          ),
-          validator: validator,
-        ),
-      ],
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey.shade300)),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ),
+      validator: (v) {
+        if (v == null || v.length < 6) return 'Minimum 6 caractères';
+        return null;
+      },
     );
   }
 }

@@ -1,6 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:marketplacemada/features/auth/presentation/widgets/social_login_button.dart';
 
 class LoginPage extends StatefulWidget {
@@ -15,7 +19,6 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _isLoading = false;
 
   late AnimationController _logoController;
   late Animation<double> _logoScale;
@@ -69,14 +72,14 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  void _handleLogin() async {
+  void _handleLogin() {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 1200));
-    setState(() => _isLoading = false);
-    if (mounted) {
-      context.pushReplacement(AppRoutes.homeScreen);
-    }
+    context.read<AuthBloc>().add(
+      LoginEvent(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      ),
+    );
   }
 
   @override
@@ -84,60 +87,81 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     final size = MediaQuery.of(context).size;
     final isTablet = size.width >= 600;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          Positioned(
-            right: -40,
-            bottom: 80,
-            child: Opacity(
-              opacity: 0.08,
-              child: Icon(Icons.eco_rounded, size: 280, color: AppTheme.primary),
+    return BlocConsumer<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthAuthenticated) {
+          context.pushReplacement(AppRoutes.homeScreen);
+        } else if (state is AuthError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: AppTheme.error,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              margin: const EdgeInsets.all(16),
             ),
-          ),
-          Positioned(
-            left: -30,
-            top: 120,
-            child: Opacity(
-              opacity: 0.06,
-              child: Icon(Icons.local_florist_rounded, size: 200, color: AppTheme.accent),
-            ),
-          ),
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isTablet ? (size.width - 480) / 2 : 24,
-                  vertical: 32,
+          );
+        }
+      },
+      builder: (context, state) {
+        final isLoading = state is AuthLoading;
+
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: Stack(
+            children: [
+              Positioned(
+                right: -40,
+                bottom: 80,
+                child: Opacity(
+                  opacity: 0.08,
+                  child: Icon(Icons.eco_rounded, size: 280, color: AppTheme.primary),
                 ),
-                child: isTablet
-                    ? Container(
-                        width: 480,
-                        padding: const EdgeInsets.all(40),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(20),
-                              blurRadius: 24,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: _buildContent(),
-                      )
-                    : _buildContent(),
               ),
-            ),
+              Positioned(
+                left: -30,
+                top: 120,
+                child: Opacity(
+                  opacity: 0.06,
+                  child: Icon(Icons.local_florist_rounded, size: 200, color: AppTheme.accent),
+                ),
+              ),
+              SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isTablet ? (size.width - 480) / 2 : 24,
+                      vertical: 32,
+                    ),
+                    child: isTablet
+                        ? Container(
+                            width: 480,
+                            padding: const EdgeInsets.all(40),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withAlpha(20),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: _buildContent(isLoading),
+                          )
+                        : _buildContent(isLoading),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(bool isLoading) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -226,9 +250,9 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                   SizedBox(
                     height: 52,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _handleLogin,
+                      onPressed: isLoading ? null : _handleLogin,
                       style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                      child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : Text('Se connecter', style: GoogleFonts.dmSans(fontSize: 16, color: Colors.white)),
+                      child: isLoading ? const CircularProgressIndicator(color: Colors.white) : Text('Se connecter', style: GoogleFonts.dmSans(fontSize: 16, color: Colors.white)),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -237,7 +261,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                     children: [
                       Text("Vous n'avez pas de compte ? ", style: GoogleFonts.dmSans(fontSize: 14, color: Colors.grey.shade600)),
                       GestureDetector(
-                        onTap: () => context.push(AppRoutes.signUpScreen),
+                        onTap: () => context.go(AppRoutes.signUpScreen),
                         child: Text("S'inscrire", style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primary)),
                       ),
                     ],
