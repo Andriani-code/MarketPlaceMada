@@ -1,0 +1,66 @@
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import 'package:marketplacemada/features/orders/data/datasources/commande_remote_datasource.dart';
+import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
+import 'package:marketplacemada/features/orders/domain/repositories/commande_repository.dart';
+
+class CommandeRepositoryImpl implements CommandeRepository {
+  final CommandeRemoteDataSource remoteDataSource;
+  final supabase.SupabaseClient supabaseClient;
+
+  CommandeRepositoryImpl(this.remoteDataSource, this.supabaseClient);
+
+  @override
+  Future<CommandeEntity> createCommande({
+    required String idClient,
+    String? idArtisan,
+    required double montantTotal,
+    required String adresseLivraison,
+    required List<Map<String, dynamic>> articles,
+    int? idPaiement,
+  }) async {
+    final data = {
+      'id_client': idClient,
+      'id_artisan': idArtisan,
+      'montant_total': montantTotal,
+      'adresse_livraison': adresseLivraison,
+      'statut_commande': 'EN_ATTENTE',
+      'date_commande': DateTime.now().toIso8601String(),
+      if (idPaiement != null) 'id_paiement': idPaiement,
+    };
+
+    final commande = await remoteDataSource.createCommande(data);
+
+    // Insert each article into detail_commandes table
+    for (final article in articles) {
+      final quantite = article['quantite'] as int;
+      final prixUnitaire = (article['prix'] as num).toDouble();
+      await supabaseClient.from('detail_commandes').insert({
+        'id_commande': commande.idCommande,
+        'id_produit': article['idProduit'],
+        'quantite': quantite,
+        'prix_unitaire': prixUnitaire,
+        'sous_total': quantite * prixUnitaire,
+      });
+    }
+
+    return commande.toEntity();
+  }
+
+  @override
+  Future<List<CommandeEntity>> getCommandesClient(String idClient) async {
+    final models = await remoteDataSource.getCommandesClient(idClient);
+    return models.map((m) => m.toEntity()).toList();
+  }
+
+  @override
+  Future<CommandeEntity> updateStatutCommande(
+    int idCommande,
+    String nouveauStatut,
+  ) async {
+    final model = await remoteDataSource.updateStatutCommande(
+      idCommande,
+      nouveauStatut,
+    );
+    return model.toEntity();
+  }
+}

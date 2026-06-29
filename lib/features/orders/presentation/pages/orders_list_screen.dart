@@ -1,6 +1,14 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
+import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_bloc.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_event.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_state.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 
 class OrdersListScreen extends StatefulWidget {
   const OrdersListScreen({super.key});
@@ -12,64 +20,14 @@ class OrdersListScreen extends StatefulWidget {
 class _OrdersListScreenState extends State<OrdersListScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-
-  final List<Map<String, dynamic>> _orders = [
-    {
-      'id': '#CMD-2024-001',
-      'date': '15 Juin 2024',
-      'status': 'expédiée',
-      'total': 106000,
-      'items': 2,
-      'vendor': 'Artisan Rova',
-      'productImage': 'https://img.rocket.new/generatedImages/rocket_gen_img_199eb8512-1766966892932.png',
-      'semanticLabel': 'Sac en raphia fait main',
-    },
-    {
-      'id': '#CMD-2024-002',
-      'date': '12 Juin 2024',
-      'status': 'livrée',
-      'total': 45000,
-      'items': 1,
-      'vendor': 'Bois et Traditions',
-      'productImage': 'https://img.rocket.new/generatedImages/rocket_gen_img_16415336e-1772237325895.png',
-      'semanticLabel': 'Éléphant en bois sculpté',
-    },
-    {
-      'id': '#CMD-2024-003',
-      'date': '8 Juin 2024',
-      'status': 'confirmée',
-      'total': 70000,
-      'items': 1,
-      'vendor': 'Mode & Confections',
-      'productImage': 'https://img.rocket.new/generatedImages/rocket_gen_img_14ccc7b51-1772633809152.png',
-      'semanticLabel': 'Robe en wax',
-    },
-    {
-      'id': '#CMD-2024-004',
-      'date': '5 Juin 2024',
-      'status': 'livrée',
-      'total': 35000,
-      'items': 1,
-      'vendor': 'Déco Malgache',
-      'productImage': 'https://images.unsplash.com/photo-1734456415428-7c773f1aa049',
-      'semanticLabel': 'Panier mural décoratif',
-    },
-    {
-      'id': '#CMD-2024-005',
-      'date': '2 Juin 2024',
-      'status': 'en_attente',
-      'total': 125000,
-      'items': 3,
-      'vendor': 'Artisan Rova',
-      'productImage': 'https://img.rocket.new/generatedImages/rocket_gen_img_199eb8512-1766966892932.png',
-      'semanticLabel': 'Sac en raphia fait main',
-    },
-  ];
+  List<CommandeEntity> _commandes = [];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+    _tabController.addListener(() => setState(() {}));
+    _loadCommandes();
   }
 
   @override
@@ -78,24 +36,79 @@ class _OrdersListScreenState extends State<OrdersListScreen>
     super.dispose();
   }
 
-  List<Map<String, dynamic>> get _filteredOrders {
-    switch (_tabController.index) {
-      case 0: return _orders;
-      case 1: return _orders.where((o) => o['status'] == 'en_attente').toList();
-      case 2: return _orders.where((o) => o['status'] == 'expédiée').toList();
-      case 3: return _orders.where((o) => o['status'] == 'livrée').toList();
-      default: return _orders;
+  void _loadCommandes() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      context.read<CommandeBloc>().add(
+            GetCommandesClient(authState.user.id),
+          );
     }
   }
 
-  String _formatPrice(int price) {
-    if (price >= 1000) {
-      final thousands = price ~/ 1000;
-      final remainder = price % 1000;
+  List<CommandeEntity> get _filteredCommandes {
+    switch (_tabController.index) {
+      case 0:
+        return _commandes;
+      case 1:
+        return _commandes
+            .where((c) => c.statut == 'EN_ATTENTE' || c.statut == 'A_VERIFIER')
+            .toList();
+      case 2:
+        return _commandes
+            .where((c) => c.statut == 'EXPEDIEE' || c.statut == 'CONFIRMEE')
+            .toList();
+      case 3:
+        return _commandes.where((c) => c.statut == 'LIVREE').toList();
+      default:
+        return _commandes;
+    }
+  }
+
+  String _formatPrice(double price) {
+    final p = price.toInt();
+    if (p >= 1000) {
+      final thousands = p ~/ 1000;
+      final remainder = p % 1000;
       if (remainder == 0) return '$thousands 000';
       return '$thousands ${remainder.toString().padLeft(3, '0')}';
     }
-    return '$price';
+    return '$p';
+  }
+
+  String _statutLabel(String statut) {
+    switch (statut) {
+      case 'EN_ATTENTE':
+        return 'En attente';
+      case 'A_VERIFIER':
+        return 'À vérifier';
+      case 'CONFIRMEE':
+        return 'Confirmée';
+      case 'EXPEDIEE':
+        return 'Expédiée';
+      case 'LIVREE':
+        return 'Livrée';
+      case 'ANNULEE':
+        return 'Annulée';
+      default:
+        return statut;
+    }
+  }
+
+  BadgeType _statutBadgeType(String statut) {
+    switch (statut) {
+      case 'EN_ATTENTE':
+      case 'A_VERIFIER':
+        return BadgeType.warning;
+      case 'CONFIRMEE':
+      case 'LIVREE':
+        return BadgeType.success;
+      case 'EXPEDIEE':
+        return BadgeType.info;
+      case 'ANNULEE':
+        return BadgeType.error;
+      default:
+        return BadgeType.neutral;
+    }
   }
 
   @override
@@ -108,14 +121,35 @@ class _OrdersListScreenState extends State<OrdersListScreen>
             _buildAppBar(),
             _buildTabBar(),
             Expanded(
-              child: _filteredOrders.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.builder(
+              child: BlocBuilder<CommandeBloc, CommandeState>(
+                builder: (context, state) {
+                  if (state is CommandeLoading && _commandes.isEmpty) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (state is CommandesLoaded) {
+                    _commandes = state.commandes;
+                  }
+                  // Refresh triggered by Pull-to-Refresh via RefreshIndicator
+                  if (state is CommandeError && _commandes.isEmpty) {
+                    return _buildErrorState(state.message);
+                  }
+
+                  final filtered = _filteredCommandes;
+                  if (filtered.isEmpty) {
+                    return _buildEmptyState();
+                  }
+                  return RefreshIndicator(
+                    onRefresh: () async => _loadCommandes(),
+                      child: ListView.builder(
                       padding: const EdgeInsets.all(16),
                       physics: const BouncingScrollPhysics(),
-                      itemCount: _filteredOrders.length,
-                      itemBuilder: (context, index) => _buildOrderCard(_filteredOrders[index]),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) =>
+                          _buildOrderCard(filtered[index]),
                     ),
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -138,6 +172,10 @@ class _OrdersListScreenState extends State<OrdersListScreen>
               'Mes commandes',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A)),
             ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Color(0xFF1A1A1A), size: 22),
+            onPressed: _loadCommandes,
           ),
         ],
       ),
@@ -187,12 +225,38 @@ class _OrdersListScreenState extends State<OrdersListScreen>
     );
   }
 
-  Widget _buildOrderCard(Map<String, dynamic> order) {
-    final status = order['status'] as String;
-    final statusData = _getStatusData(status);
+  Widget _buildErrorState(String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, color: Color(0xFF666666)),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _loadCommandes,
+              child: const Text('Réessayer'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderCard(CommandeEntity commande) {
+    final statutStr = commande.statut;
+    final formattedDate =
+        '${commande.dateCommande.day} ${_monthLabel(commande.dateCommande.month)} ${commande.dateCommande.year}';
 
     return GestureDetector(
-      onTap: () => context.push(AppRoutes.orderDetailScreen, extra: order),
+      onTap: () => context.push(AppRoutes.orderDetailScreen, extra: commande),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
@@ -205,14 +269,15 @@ class _OrdersListScreenState extends State<OrdersListScreen>
         ),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: CustomImageWidget(
-                imageUrl: order['productImage'] as String,
-                width: 64,
-                height: 64,
-                fit: BoxFit.cover,
-                semanticLabel: order['semanticLabel'] as String,
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Center(
+                child: Icon(Icons.receipt_long, color: AppTheme.primary, size: 28),
               ),
             ),
             const SizedBox(width: 12),
@@ -223,38 +288,38 @@ class _OrdersListScreenState extends State<OrdersListScreen>
                   Row(
                     children: [
                       Text(
-                        order['id'] as String,
+                        '#CMD-${commande.idCommande.toString().padLeft(4, '0')}',
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A)),
                       ),
                       const Spacer(),
                       StatusBadgeWidget(
-                        label: statusData['label'] as String,
-                        type: statusData['type'] as BadgeType,
+                        label: _statutLabel(statutStr),
+                        type: _statutBadgeType(statutStr),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    order['vendor'] as String,
+                    formattedDate,
                     style: const TextStyle(fontSize: 12, color: Color(0xFF666666)),
                   ),
                   const SizedBox(height: 2),
                   Row(
                     children: [
                       Text(
-                        '${order['items']} article(s)',
+                        '${_getArticleCount(commande)} article(s)',
                         style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        order['date'] as String,
+                        formattedDate,
                         style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${_formatPrice(order['total'] as int)} Ar',
+                    '${_formatPrice(commande.montantTotal)} Ar',
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.primary),
                   ),
                 ],
@@ -267,18 +332,17 @@ class _OrdersListScreenState extends State<OrdersListScreen>
     );
   }
 
-  Map<String, dynamic> _getStatusData(String status) {
-    switch (status) {
-      case 'en_attente':
-        return {'label': 'En attente', 'type': BadgeType.warning};
-      case 'confirmée':
-        return {'label': 'Confirmée', 'type': BadgeType.success};
-      case 'expédiée':
-        return {'label': 'Expédiée', 'type': BadgeType.info};
-      case 'livrée':
-        return {'label': 'Livrée', 'type': BadgeType.success};
-      default:
-        return {'label': status, 'type': BadgeType.neutral};
-    }
+  int _getArticleCount(CommandeEntity commande) {
+    // Le count n'est pas stocké en BDD, on affiche 0 par défaut
+    // TODO: compter via une sous-requête Supabase ou stocker article_count
+    return 0;
+  }
+
+  String _monthLabel(int month) {
+    const months = [
+      'Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin',
+      'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'
+    ];
+    return months[month - 1];
   }
 }

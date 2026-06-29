@@ -1,62 +1,121 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
+import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_bloc.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_state.dart';
 
 class OrderDetailScreen extends StatelessWidget {
-  final Map<String, dynamic>? orderData;
+  final CommandeEntity? commandeData;
 
-  const OrderDetailScreen({super.key, this.orderData});
+  const OrderDetailScreen({super.key, this.commandeData});
 
   @override
   Widget build(BuildContext context) {
-    final order = orderData ?? <String, dynamic>{
-      'id': '#CMD-2024-001',
-      'date': '15 Juin 2024',
-      'status': 'expédiée',
-      'total': 106000,
-      'items': 2,
-      'vendor': 'Artisan Rova',
-    };
+    return BlocBuilder<CommandeBloc, CommandeState>(
+      builder: (context, state) {
+        CommandeEntity? commande = commandeData;
 
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundLight,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildAppBar(context, order),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildStatusCard(order),
-                    const SizedBox(height: 20),
-                    _buildTrackingSection(order),
-                    const SizedBox(height: 20),
-                    _buildSectionTitle('Articles commandés'),
-                    const SizedBox(height: 12),
-                    _buildOrderItems(),
-                    const SizedBox(height: 20),
-                    _buildSectionTitle('Récapitulatif'),
-                    const SizedBox(height: 12),
-                    _buildSummaryCard(order),
-                    const SizedBox(height: 20),
-                    _buildSectionTitle('Adresse de livraison'),
-                    const SizedBox(height: 12),
-                    _buildAddressCard(),
-                    const SizedBox(height: 24),
-                  ],
-                ),
+        // If we just updated the status, use the updated version
+        if (state is CommandeStatusUpdated && commande != null) {
+          commande = state.commande;
+        }
+
+        if (commande == null) {
+          return Scaffold(
+            backgroundColor: AppTheme.backgroundLight,
+            body: SafeArea(
+              child: Column(
+                children: [
+                  _buildAppBar(context, null),
+                  const Expanded(
+                    child: Center(
+                      child: Text('Commande introuvable'),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
+          );
+        }
+
+        final statutLabels = {
+          'EN_ATTENTE': 'En attente de paiement',
+          'A_VERIFIER': 'Paiement à vérifier',
+          'CONFIRMEE': 'Commande confirmée',
+          'EXPEDIEE': 'Commande expédiée',
+          'LIVREE': 'Commande livrée',
+          'ANNULEE': 'Commande annulée',
+        };
+        final statusLabel = statutLabels[commande.statut] ?? commande.statut;
+
+        final formattedDate =
+            '${commande.dateCommande.day}/${commande.dateCommande.month}/${commande.dateCommande.year}';
+
+        final steps = _buildTrackingSteps(commande);
+
+        return Scaffold(
+          backgroundColor: AppTheme.backgroundLight,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(context, commande),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildStatusCard(commande, statusLabel, formattedDate),
+                        const SizedBox(height: 20),
+                        _buildTrackingSection(steps),
+                        const SizedBox(height: 20),
+                        _buildSectionTitle('Récapitulatif'),
+                        const SizedBox(height: 12),
+                        _buildSummaryCard(commande),
+                        const SizedBox(height: 20),
+                        _buildSectionTitle('Adresse de livraison'),
+                        const SizedBox(height: 12),
+                        _buildAddressCard(commande),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildAppBar(BuildContext context, Map<String, dynamic> order) {
+  List<Map<String, dynamic>> _buildTrackingSteps(CommandeEntity commande) {
+    final dateStr =
+        '${commande.dateCommande.day}/${commande.dateCommande.month}/${commande.dateCommande.year}';
+
+    return [
+      {'label': 'Commande créée', 'date': dateStr, 'done': true},
+      {
+        'label': 'Paiement effectué',
+        'date': commande.statut != 'EN_ATTENTE' ? dateStr : 'En attente',
+        'done': commande.statut != 'EN_ATTENTE' && commande.statut != 'A_VERIFIER',
+      },
+      {
+        'label': 'Commande confirmée',
+        'date': (commande.statut == 'EXPEDIEE' || commande.statut == 'LIVREE') ? dateStr : 'En attente',
+        'done': commande.statut == 'EXPEDIEE' || commande.statut == 'LIVREE',
+      },
+      {
+        'label': 'Livrée',
+        'date': commande.statut == 'LIVREE' ? dateStr : 'En attente',
+        'done': commande.statut == 'LIVREE',
+      },
+    ];
+  }
+
+  Widget _buildAppBar(BuildContext context, CommandeEntity? commande) {
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(4, 8, 16, 8),
@@ -68,7 +127,9 @@ class OrderDetailScreen extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              'Commande ${order['id']}',
+              commande != null
+                  ? 'Commande #CMD-${commande.idCommande.toString().padLeft(4, '0')}'
+                  : 'Détail commande',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A)),
             ),
           ),
@@ -77,22 +138,19 @@ class OrderDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusCard(Map<String, dynamic> order) {
-    final status = order['status'] as String;
-    final statusLabels = {
-      'en_attente': 'En attente de confirmation',
-      'confirmée': 'Commande confirmée',
-      'expédiée': 'Commande expédiée',
-      'livrée': 'Commande livrée',
-    };
-    final statusLabel = statusLabels[status] ?? status;
+  Widget _buildStatusCard(CommandeEntity commande, String statusLabel, String dateFormatted) {
+    final isAnnulee = commande.statut == 'ANNULEE';
+    final bgColors = isAnnulee
+        ? [Colors.red.shade700, Colors.red.shade900]
+        : [AppTheme.primary, const Color(0xFF1A3A1A)];
+    final icon = isAnnulee ? Icons.cancel : Icons.check_circle;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppTheme.primary, Color(0xFF1A3A1A)],
+        gradient: LinearGradient(
+          colors: bgColors,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -103,7 +161,7 @@ class OrderDetailScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.check_circle, color: Colors.white, size: 28),
+              Icon(icon, color: Colors.white, size: 28),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -117,7 +175,7 @@ class OrderDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${order['date']} • ${order['items']} article(s)',
+                      dateFormatted,
                       style: const TextStyle(fontSize: 12, color: Colors.white70),
                     ),
                   ],
@@ -133,7 +191,7 @@ class OrderDetailScreen extends StatelessWidget {
             children: [
               const Text('Total', style: TextStyle(fontSize: 13, color: Colors.white70)),
               Text(
-                '${_formatPrice(order['total'] as int)} Ar',
+                '${_formatPrice(commande.montantTotal)} Ar',
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white),
               ),
             ],
@@ -143,14 +201,7 @@ class OrderDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTrackingSection(Map<String, dynamic> order) {
-    final steps = [
-      {'label': 'Commande confirmée', 'date': '${order['date']} - 10:30', 'done': true},
-      {'label': 'Préparation en cours', 'date': '${order['date']} - 14:15', 'done': true},
-      {'label': 'Expédiée', 'date': '${order['date']} - 16:45', 'done': order['status'] != 'en_attente'},
-      {'label': 'Livrée', 'date': 'Prévue le 20 Juin', 'done': order['status'] == 'livrée'},
-    ];
-
+  Widget _buildTrackingSection(List<Map<String, dynamic>> steps) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -236,62 +287,7 @@ class OrderDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderItems() {
-    final items = [
-      {'name': 'Sac en raphia fait main', 'qty': 1, 'price': 60000},
-      {'name': 'Panier mural décoratif', 'qty': 1, 'price': 35000},
-      {'name': 'Frais de livraison', 'qty': 1, 'price': 11000},
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withAlpha(10), blurRadius: 6, offset: const Offset(0, 2)),
-        ],
-      ),
-      child: Column(
-        children: List.generate(items.length, (index) {
-          final item = items[index];
-          final isLast = index == items.length - 1;
-          return Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      item['name'] as String,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1A1A1A)),
-                    ),
-                  ),
-                  Text(
-                    'x${item['qty']}',
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
-                  ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 90,
-                    child: Text(
-                      '${_formatPrice(item['price'] as int)} Ar',
-                      textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
-                    ),
-                  ),
-                ],
-              ),
-              if (!isLast) const SizedBox(height: 10),
-              if (!isLast) const Divider(height: 1, color: Color(0xFFF0F0F0)),
-              if (!isLast) const SizedBox(height: 10),
-            ],
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildSummaryCard(Map<String, dynamic> order) {
+  Widget _buildSummaryCard(CommandeEntity commande) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -303,11 +299,7 @@ class OrderDetailScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _summaryRow('Sous-total', '${_formatPrice((order['total'] as int) - 11000)} Ar'),
-          const SizedBox(height: 8),
-          const Divider(height: 1, color: Color(0xFFF0F0F0)),
-          const SizedBox(height: 8),
-          _summaryRow('Livraison', '11 000 Ar'),
+          _summaryRow('Montant total', '${_formatPrice(commande.montantTotal)} Ar'),
           const SizedBox(height: 8),
           const Divider(height: 1, color: Color(0xFFF0F0F0)),
           const SizedBox(height: 8),
@@ -319,7 +311,7 @@ class OrderDetailScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A)),
               ),
               Text(
-                '${_formatPrice(order['total'] as int)} Ar',
+                '${_formatPrice(commande.montantTotal)} Ar',
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.primary),
               ),
             ],
@@ -339,7 +331,7 @@ class OrderDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAddressCard() {
+  Widget _buildAddressCard(CommandeEntity commande) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -349,28 +341,23 @@ class OrderDetailScreen extends StatelessWidget {
           BoxShadow(color: Colors.black.withAlpha(10), blurRadius: 6, offset: const Offset(0, 2)),
         ],
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.location_on, color: AppTheme.primary, size: 20),
-          SizedBox(width: 10),
+          const Icon(Icons.location_on, color: AppTheme.primary, size: 20),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Adresse principale',
+                const Text(
+                  'Adresse de livraison',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  'Lot II K 15 Andohatapenaka\nAntananarivo 101\nMadagascar',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF666666), height: 1.5),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  '+261 34 12 345 67',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF666666)),
+                  commande.adresseLivraison,
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF666666), height: 1.5),
                 ),
               ],
             ),
@@ -380,13 +367,14 @@ class OrderDetailScreen extends StatelessWidget {
     );
   }
 
-  String _formatPrice(int price) {
-    if (price >= 1000) {
-      final thousands = price ~/ 1000;
-      final remainder = price % 1000;
+  String _formatPrice(double price) {
+    final p = price.toInt();
+    if (p >= 1000) {
+      final thousands = p ~/ 1000;
+      final remainder = p % 1000;
       if (remainder == 0) return '$thousands 000';
       return '$thousands ${remainder.toString().padLeft(3, '0')}';
     }
-    return '$price';
+    return '$p';
   }
 }
