@@ -1,11 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
+import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/features/panier/domain/entities/panier_entity.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_bloc.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_event.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_state.dart';
+import 'package:marketplacemada/features/paiement/presentation/bloc/paiement_bloc.dart';
+import 'package:marketplacemada/features/paiement/presentation/bloc/paiement_event.dart';
+import 'package:marketplacemada/features/paiement/presentation/bloc/paiement_state.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -19,10 +26,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   static const int _deliveryFee = 10000;
 
   final List<Map<String, dynamic>> _paymentMethods = [
-    {'name': 'Mobile Money (MVola)', 'icon': Icons.phone_android, 'color': 0xFFE91E63},
-    {'name': 'Orange Money', 'icon': Icons.phone_iphone, 'color': 0xFFFF6D00},
-    {'name': 'Carte bancaire (Visa/MC)', 'icon': Icons.credit_card, 'color': 0xFF1976D2},
-    {'name': 'Paiement à la livraison', 'icon': Icons.delivery_dining, 'color': 0xFF2A5F2A},
+    {'name': 'Mobile Money (MVola)', 'icon': Icons.phone_android, 'color': 0xFFE91E63, 'mode': 'MVOLA'},
+    {'name': 'Orange Money', 'icon': Icons.phone_iphone, 'color': 0xFFFF6D00, 'mode': 'ORANGE_MONEY'},
+    {'name': 'Carte bancaire (Visa/MC)', 'icon': Icons.credit_card, 'color': 0xFF1976D2, 'mode': 'CARTE'},
+    {'name': 'Paiement à la livraison', 'icon': Icons.delivery_dining, 'color': 0xFF2A5F2A, 'mode': 'LIVRAISON'},
   ];
 
   List<PanierEntity> _getCartItems() {
@@ -42,30 +49,73 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   void _confirmOrder() {
     final authState = context.read<AuthBloc>().state;
-    if (authState is AuthAuthenticated) {
-      context.read<PanierBloc>().add(ClearPanier(authState.user.id));
-    }
+    if (authState is! AuthAuthenticated) return;
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Commande confirmée !', style: TextStyle(fontWeight: FontWeight.w800)),
-        content: const Text(
-          'Votre commande a été transmise au vendeur. Vous recevrez une notification dès qu\'elle sera expédiée.',
-          style: TextStyle(fontSize: 14),
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.pop();
-            },
-            child: const Text('OK'),
+    final items = _getCartItems();
+    final modePaiement = _paymentMethods[_selectedPaymentIndex]['mode'] as String;
+
+    // Pour Mobile Money : d'abord créer le paiement, puis la commande avec id_paiement
+    if (modePaiement == 'MVOLA' || modePaiement == 'ORANGE_MONEY') {
+      context.read<PaiementBloc>().add(
+            ResetPaiement(),
+          );
+      context.read<CommandeBloc>().add(
+            ResetCommande(),
+          );
+      // Créer d'abord le paiement
+      context.read<PaiementBloc>().add(
+            CreatePaiement(
+              montant: _total.toDouble(),
+              modePaiement: modePaiement,
+            ),
+          );
+    } else {
+      // Paiement non Mobile Money : créer commande sans paiement
+      context.read<CommandeBloc>().add(
+            CreateCommande(
+              idClient: authState.user.id,
+              idArtisan: _idVendeur.isNotEmpty ? _idVendeur : null,
+              montantTotal: _total.toDouble(),
+              adresseLivraison: 'Adresse principale – Lot II K 15 Andohatapenaka, Antananarivo 101',
+              articles: items
+                  .map((e) => {
+                        'idProduit': e.idProduit,
+                        'quantite': e.quantite,
+                        'prix': e.prixProduit ?? 0,
+                      })
+                  .toList(),
+            ),
+          );
+
+      context.read<PanierBloc>().add(ClearPanier(authState.user.id));
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text('Commande confirmée !', style: TextStyle(fontWeight: FontWeight.w800)),
+          content: const Text(
+            'Votre commande a été transmise au vendeur. Vous recevrez une notification dès qu\'elle sera expédiée.',
+            style: TextStyle(fontSize: 14),
           ),
-        ],
-      ),
-    );
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                context.pop();
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
+  String get _idVendeur {
+    final items = _getCartItems();
+    if (items.isEmpty) return '';
+    // Tous les articles devraient avoir le même vendeur dans un panier
+    return items.first.idVendeur ?? '';
   }
 
   String _formatPrice(int price) {
@@ -85,37 +135,108 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildAppBar(),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSectionTitle('Adresse de livraison'),
-                    const SizedBox(height: 12),
-                    _buildAddressSelector(),
-                    const SizedBox(height: 24),
-                    _buildSectionTitle('Mode de paiement'),
-                    const SizedBox(height: 12),
-                    ...List.generate(_paymentMethods.length, (index) => _buildPaymentOption(index)),
-                    const SizedBox(height: 24),
-                    _buildSectionTitle('Récapitulatif de la commande'),
-                    const SizedBox(height: 12),
-                    _buildOrderSummary(cartItems, subtotal),
-                    const SizedBox(height: 24),
-                    _buildTrustBanner(),
-                    const SizedBox(height: 24),
-                  ],
+      body: MultiBlocListener(
+        listeners: [
+          BlocListener<CommandeBloc, CommandeState>(
+            listener: (context, state) {
+              if (state is CommandeError && !state.message.contains('paiement')) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(state.message)),
+                );
+              }
+            },
+          ),
+          BlocListener<PaiementBloc, PaiementState>(
+            listener: (context, state) {
+              if (state is PaiementCreated) {
+                final authState = context.read<AuthBloc>().state;
+                if (authState is! AuthAuthenticated) return;
+                final items = _getCartItems();
+
+                // Paiement créé → maintenant créer la commande avec idPaiement et idArtisan
+                context.read<CommandeBloc>().add(
+                      CreateCommande(
+                        idClient: authState.user.id,
+                        idArtisan: _idVendeur.isNotEmpty ? _idVendeur : null,
+                        montantTotal: _total.toDouble(),
+                        adresseLivraison: 'Adresse principale – Lot II K 15 Andohatapenaka, Antananarivo 101',
+                        articles: items
+                            .map((e) => {
+                                  'idProduit': e.idProduit,
+                                  'quantite': e.quantite,
+                                  'prix': e.prixProduit ?? 0,
+                                })
+                            .toList(),
+                        idPaiement: state.paiement.idPaiement,
+                      ),
+                    );
+              }
+            },
+          ),
+          BlocListener<CommandeBloc, CommandeState>(
+            listenWhen: (prev, curr) => curr is CommandeCreated,
+            listener: (context, state) {
+              if (state is CommandeCreated) {
+                final authState = context.read<AuthBloc>().state;
+
+                // Commande créée → naviguer vers le flow de paiement
+                context.push(
+                  AppRoutes.paiementFlow,
+                  extra: {
+                    'idCommande': state.commande.idCommande,
+                    'idPaiement': state.commande.idPaiement,
+                    'montant': _total.toDouble(),
+                    'modePaiement':
+                        _paymentMethods[_selectedPaymentIndex]['mode'] as String,
+                    'idVendeur': _idVendeur,
+                  },
+                );
+
+                // Clear panier après redirection
+                if (authState is AuthAuthenticated) {
+                  context.read<PanierBloc>().add(
+                        ClearPanier(authState.user.id),
+                      );
+                }
+              }
+            },
+          ),
+        ],
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildAppBar(),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildSectionTitle('Adresse de livraison'),
+                      const SizedBox(height: 12),
+                      _buildAddressSelector(),
+                      const SizedBox(height: 24),
+                      _buildSectionTitle('Mode de paiement'),
+                      const SizedBox(height: 12),
+                      ...List.generate(
+                        _paymentMethods.length,
+                        (index) => _buildPaymentOption(index),
+                      ),
+                      const SizedBox(height: 24),
+                      _buildSectionTitle('Récapitulatif de la commande'),
+                      const SizedBox(height: 12),
+                      _buildOrderSummary(cartItems, subtotal),
+                      const SizedBox(height: 24),
+                      _buildTrustBanner(),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            _buildBottomBar(),
-          ],
+              _buildBottomBar(),
+            ],
+          ),
         ),
       ),
     );
@@ -163,13 +284,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Adresse de livraison', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                const Text('Adresse de livraison',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 16),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.location_on, color: AppTheme.primary),
-                  title: const Text('Adresse principale', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                  subtitle: const Text('Lot II K 15 Andohatapenaka\nAntananarivo 101', style: TextStyle(fontSize: 12)),
+                  title: const Text('Adresse principale',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Lot II K 15 Andohatapenaka\nAntananarivo 101',
+                      style: TextStyle(fontSize: 12)),
                   trailing: const Icon(Icons.check_circle, color: AppTheme.primary),
                   onTap: () => Navigator.pop(ctx),
                 ),
@@ -203,7 +327,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Adresse principale', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A))),
+                  Text('Adresse principale',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A))),
                   SizedBox(height: 2),
                   Text(
                     'Lot II K 15 Andohatapenaka, Antananarivo 101',
@@ -343,7 +468,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Total', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A))),
+              const Text('Total',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A))),
               Text(
                 '${_formatPrice(_total)} Ar',
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.primary),
@@ -372,14 +498,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         color: const Color(0xFFE8F5E8),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          const Icon(Icons.verified_user, color: AppTheme.primary, size: 20),
-          const SizedBox(width: 10),
+          Icon(Icons.verified_user, color: AppTheme.primary, size: 20),
+          SizedBox(width: 10),
           Expanded(
             child: Text(
               'Paiement sécurisé • Vos informations sont protégées par un chiffrement de bout en bout.',
-              style: const TextStyle(fontSize: 11, color: Color(0xFF2A5F2A), height: 1.4),
+              style: TextStyle(fontSize: 11, color: Color(0xFF2A5F2A), height: 1.4),
             ),
           ),
         ],

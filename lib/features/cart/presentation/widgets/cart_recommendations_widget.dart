@@ -14,6 +14,7 @@ import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
+import 'package:marketplacemada/shared/widgets/panier_vendor_conflict_handler.dart';
 
 class CartRecommendationsWidget extends StatefulWidget {
   const CartRecommendationsWidget({super.key});
@@ -40,21 +41,22 @@ class _CartRecommendationsWidgetState extends State<CartRecommendationsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Vous aimerez aussi',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1A1A1A),
+    return PanierVendorConflictHandler(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'Vous aimerez aussi',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1A1A1A),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
+          const SizedBox(height: 12),
         BlocBuilder<ProduitBloc, ProduitState>(
           builder: (context, state) {
             final produits = state is ProduitLoaded ? state.produits : <ProduitEntity>[];
@@ -187,9 +189,10 @@ class _CartRecommendationsWidgetState extends State<CartRecommendationsWidget> {
                                         onTap: () {
                                           final authState = context.read<AuthBloc>().state;
                                           if (authState is AuthAuthenticated) {
-                                            context.read<PanierBloc>().add(AddToPanier(
+                                            context.read<PanierBloc>().add(AddToPanierWithCheck(
                                               idClient: authState.user.id,
                                               idProduit: produit.idProduit,
+                                              idVendeur: produit.idVendeur,
                                             ));
                                           } else {
                                             ScaffoldMessenger.of(context).showSnackBar(
@@ -223,6 +226,7 @@ class _CartRecommendationsWidgetState extends State<CartRecommendationsWidget> {
           },
         ),
       ],
+    ),
     );
   }
 }

@@ -11,7 +11,7 @@ class PanierRemoteDataSource {
         .from('panier')
         .select(
           'id_panier, id_client, id_produit, quantite, '
-          'produits(nom, prix, images_produits(image_url))',
+          'produits(nom, prix, id_vendeur, images_produits(image_url))',
         )
         .eq('id_client', idClient)
         .order('id_panier', ascending: false);

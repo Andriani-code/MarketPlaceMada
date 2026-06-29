@@ -73,3 +73,23 @@ class ClearPanier extends PanierEvent {
 class ResetPanier extends PanierEvent {
   const ResetPanier();
 }
+
+/// Ajout au panier avec vérification du vendeur.
+/// Si le panier contient déjà des articles d'un autre artisan,
+/// le Bloc émet [PanierVendorConflict] au lieu d'ajouter.
+class AddToPanierWithCheck extends PanierEvent {
+  final String idClient;
+  final int idProduit;
+  final String? idVendeur;
+  final int quantite;
+
+  const AddToPanierWithCheck({
+    required this.idClient,
+    required this.idProduit,
+    this.idVendeur,
+    this.quantite = 1,
+  });
+
+  @override
+  List<Object?> get props => [idClient, idProduit, idVendeur, quantite];
+}

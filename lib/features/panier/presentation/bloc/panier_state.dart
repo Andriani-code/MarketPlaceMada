@@ -33,3 +33,22 @@ class PanierError extends PanierState {
   @override
   List<Object?> get props => [message];
 }
+
+/// Émis lorsque l'utilisateur tente d'ajouter un produit
+/// d'un artisan différent de ceux déjà dans le panier.
+class PanierVendorConflict extends PanierState {
+  final String idClient;
+  final int idProduit;
+  final int quantite;
+  final String? nouveauVendeurId;
+
+  const PanierVendorConflict({
+    required this.idClient,
+    required this.idProduit,
+    this.quantite = 1,
+    this.nouveauVendeurId,
+  });
+
+  @override
+  List<Object?> get props => [idClient, idProduit, quantite, nouveauVendeurId];
+}

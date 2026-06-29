@@ -27,6 +27,7 @@ class PanierBloc extends Bloc<PanierEvent, PanierState> {
     on<RemoveFromPanier>(_onRemoveFromPanier);
     on<UpdateQuantite>(_onUpdateQuantite);
     on<ClearPanier>(_onClearPanier);
+    on<AddToPanierWithCheck>(_onAddToPanierWithCheck);
     on<ResetPanier>(_onResetPanier);
   }
 
@@ -105,6 +106,37 @@ class PanierBloc extends Bloc<PanierEvent, PanierState> {
     } catch (e) {
       emit(PanierError(mapErrorToMessage(e, 'Erreur lors du vidage du panier.')));
     }
+  }
+
+  Future<void> _onAddToPanierWithCheck(
+    AddToPanierWithCheck event,
+    Emitter<PanierState> emit,
+  ) async {
+    // Vérifier si le panier contient déjà des articles d'un autre artisan
+    if (state is PanierLoaded && event.idVendeur != null) {
+      final panier = (state as PanierLoaded).panier;
+      if (panier.isNotEmpty) {
+        final existingVendeur = panier.first.idVendeur;
+        if (existingVendeur != null && existingVendeur != event.idVendeur) {
+          emit(PanierVendorConflict(
+            idClient: event.idClient,
+            idProduit: event.idProduit,
+            quantite: event.quantite,
+            nouveauVendeurId: event.idVendeur,
+          ));
+          return;
+        }
+      }
+    }
+    // Pas de conflit → ajout normal
+    await _onAddToPanier(
+      AddToPanier(
+        idClient: event.idClient,
+        idProduit: event.idProduit,
+        quantite: event.quantite,
+      ),
+      emit,
+    );
   }
 
   Future<void> _onResetPanier(

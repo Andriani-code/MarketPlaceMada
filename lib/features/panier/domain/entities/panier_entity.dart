@@ -8,6 +8,7 @@ class PanierEntity {
   final String? nomProduit;
   final double? prixProduit;
   final String? imageUrl;
+  final String? idVendeur;
 
   const PanierEntity({
     required this.idPanier,
@@ -17,5 +18,6 @@ class PanierEntity {
     this.nomProduit,
     this.prixProduit,
     this.imageUrl,
+    this.idVendeur,
   });
 }

@@ -9,6 +9,7 @@ class PanierModel extends PanierEntity {
     super.nomProduit,
     super.prixProduit,
     super.imageUrl,
+    super.idVendeur,
   });
 
   factory PanierModel.fromSupabase(Map<String, dynamic> json) {
@@ -28,6 +29,7 @@ class PanierModel extends PanierEntity {
           ? (produits!['prix'] as num).toDouble()
           : null,
       imageUrl: imageUrl,
+      idVendeur: produits?['id_vendeur'] as String?,
     );
   }
 
