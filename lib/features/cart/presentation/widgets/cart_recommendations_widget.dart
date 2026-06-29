@@ -10,6 +10,8 @@ import 'package:marketplacemada/features/favoris/presentation/bloc/favori_state.
 import 'package:marketplacemada/features/favoris/domain/entities/favori_entity.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
 
 class CartRecommendationsWidget extends StatefulWidget {
   const CartRecommendationsWidget({super.key});
@@ -168,13 +170,34 @@ class _CartRecommendationsWidgetState extends State<CartRecommendationsWidget> {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    '${_formatPrice(produit.prix.toInt())} Ar',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppTheme.primary,
-                                    ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        '${_formatPrice(produit.prix.toInt())} Ar',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppTheme.primary,
+                                        ),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () {
+                                          final authState = context.read<AuthBloc>().state;
+                                          if (authState is AuthAuthenticated) {
+                                            context.read<PanierBloc>().add(AddToPanier(
+                                              idClient: authState.user.id,
+                                              idProduit: produit.idProduit,
+                                            ));
+                                          }
+                                        },
+                                        child: Container(
+                                          width: 28, height: 28,
+                                          decoration: BoxDecoration(color: AppTheme.primary, borderRadius: BorderRadius.circular(8)),
+                                          child: const Center(child: Icon(Icons.add, size: 16, color: Colors.white)),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

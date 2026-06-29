@@ -12,6 +12,8 @@ import 'package:marketplacemada/features/produits/presentation/bloc/produit_bloc
 import 'package:marketplacemada/features/produits/presentation/bloc/produit_event.dart';
 import 'package:marketplacemada/features/produits/presentation/bloc/produit_state.dart';
 import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
 
 class CategoryDetailScreen extends StatefulWidget {
   final Map<String, dynamic>? categoryData;
@@ -464,13 +466,31 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            '${_formatPrice(product.prix.toInt())} Ar',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.primary,
-                            ),
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${_formatPrice(product.prix.toInt())} Ar',
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.primary),
+                              ),
+                              GestureDetector(
+                                onTap: () {
+                                  final authState = context.read<AuthBloc>().state;
+                                  if (authState is AuthAuthenticated) {
+                                    context.read<PanierBloc>().add(AddToPanier(
+                                      idClient: authState.user.id,
+                                      idProduit: product.idProduit,
+                                    ));
+                                  }
+                                },
+                                child: Container(
+                                  width: 28, height: 28,
+                                  decoration: BoxDecoration(color: AppTheme.primary, borderRadius: BorderRadius.circular(8)),
+                                  child: const Center(child: Icon(Icons.add, size: 16, color: Colors.white)),
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 4),
                           if (product.nomVendeur != null)
