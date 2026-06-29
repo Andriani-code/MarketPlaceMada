@@ -41,6 +41,13 @@ import 'package:marketplacemada/features/produits/domain/usecases/get_produits_b
 import 'package:marketplacemada/features/produits/domain/usecases/search_produits_usecase.dart';
 import 'package:marketplacemada/features/produits/presentation/bloc/produit_bloc.dart';
 
+// Categories
+import 'package:marketplacemada/features/categories/data/datasources/categorie_remote_datasource.dart';
+import 'package:marketplacemada/features/categories/data/repositories/categorie_repository_impl.dart';
+import 'package:marketplacemada/features/categories/domain/repositories/categorie_repository.dart';
+import 'package:marketplacemada/features/categories/domain/usecases/get_categories_usecase.dart';
+import 'package:marketplacemada/features/categories/presentation/bloc/categorie_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -171,4 +178,17 @@ Future<void> initDependencies() async {
       searchProduitsUseCase: sl(),
     ),
   );
+
+  // ==========================================
+  // Categories
+  // ==========================================
+
+  sl.registerLazySingleton<CategorieRemoteDataSource>(
+    () => CategorieRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<CategorieRepository>(
+    () => CategorieRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetCategoriesUseCase(sl()));
+  sl.registerFactory(() => CategorieBloc(getCategoriesUseCase: sl()));
 }
