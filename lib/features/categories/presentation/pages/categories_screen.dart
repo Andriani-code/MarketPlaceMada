@@ -121,7 +121,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           const Expanded(
             child: Text('Catégories', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A))),
           ),
-          IconButton(icon: const Icon(Icons.search, color: Color(0xFF1A1A1A), size: 24), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.search, color: Color(0xFF1A1A1A), size: 24), onPressed: () => context.push(AppRoutes.searchScreen)),
         ],
       ),
     );
@@ -130,7 +130,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   Widget _buildSearchBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
+      child: GestureDetector(
+        onTap: () => context.push(AppRoutes.searchScreen),
+        child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
@@ -142,6 +144,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             Expanded(
               child: TextField(
                 controller: _searchController,
+                readOnly: true,
                 decoration: const InputDecoration(
                   hintText: 'Rechercher un produit, un artisan...',
                   hintStyle: TextStyle(fontSize: 13, color: Color(0xFF999999)),
@@ -153,6 +156,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             Padding(padding: const EdgeInsets.only(right: 14), child: Icon(Icons.tune, color: AppTheme.primary, size: 20)),
           ],
         ),
+      ),
       ),
     );
   }

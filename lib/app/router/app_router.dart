@@ -14,6 +14,7 @@ import 'package:marketplacemada/features/profile/presentation/pages/security_scr
 import 'package:marketplacemada/features/orders/presentation/pages/orders_list_screen.dart';
 import 'package:marketplacemada/features/orders/presentation/pages/order_detail_screen.dart';
 import 'package:marketplacemada/features/checkout/presentation/pages/checkout_screen.dart';
+import 'package:marketplacemada/features/produits/presentation/pages/search_screen.dart';
 
 class AppRoutes {
   static const String initial = '/';
@@ -31,6 +32,7 @@ class AppRoutes {
   static const String ordersListScreen = '/orders-list-screen';
   static const String orderDetailScreen = '/order-detail-screen';
   static const String checkoutScreen = '/checkout-screen';
+  static const String searchScreen = '/search-screen';
 
   static final GoRouter router = GoRouter(
     initialLocation: initial,
@@ -60,6 +62,7 @@ class AppRoutes {
         ),
       ),
       GoRoute(path: checkoutScreen, builder: (context, state) => const CheckoutScreen()),
+      GoRoute(path: searchScreen, builder: (context, state) => const SearchScreen()),
     ],
   );
 }
