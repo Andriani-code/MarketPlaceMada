@@ -1,8 +1,9 @@
 
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/features/auth/domain/entities/user_entity.dart';
 
 class ProfileUserCardWidget extends StatelessWidget {
-  final Map<String, dynamic> user;
+  final UserEntity user;
 
   const ProfileUserCardWidget({super.key, required this.user});
 
@@ -40,7 +41,7 @@ class ProfileUserCardWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  user['name'] as String,
+                  user.fullName,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -49,7 +50,7 @@ class ProfileUserCardWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  user['email'] as String,
+                  user.email,
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF555555),
@@ -57,7 +58,7 @@ class ProfileUserCardWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  user['phone'] as String,
+                  user.telephone ?? 'Non renseigné',
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF555555),

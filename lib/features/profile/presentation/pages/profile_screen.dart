@@ -1,7 +1,15 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:marketplacemada/app/router/app_router.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_bloc.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_event.dart';
+import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.dart';
+import 'package:marketplacemada/features/profile/presentation/bloc/adresse_event.dart';
 import '../widgets/profile_addresses_widget.dart';
 import '../widgets/profile_app_bar_widget.dart';
 import '../widgets/profile_favorites_widget.dart';
@@ -17,15 +25,20 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // TODO: Replace with Bloc for production
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
 
-  final Map<String, dynamic> _userMap = {
-    'name': 'Rakoto Andrianina',
-    'email': 'rakoto.andrianina@gmail.com',
-    'phone': '+261 34 12 345 67',
-    'avatarUrl': '',
-    'semanticLabel': 'Profile avatar placeholder for Rakoto Andrianina',
-  };
+  void _loadUserData() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      final userId = authState.user.id;
+      context.read<CommandeBloc>().add(GetCommandesClient(userId));
+      context.read<AdresseBloc>().add(LoadAdresses(userId));
+    }
+  }
 
   void _onNavTap(int index) {
     if (index == 0) {
@@ -59,6 +72,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
+              context.read<AuthBloc>().add(LogoutEvent());
               context.go(AppRoutes.homeScreen);
             },
             style: ElevatedButton.styleFrom(
@@ -79,49 +93,153 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       body: SafeArea(
-        child: Column(
-          children: [
-            ProfileAppBarWidget(userName: _userMap['name'] as String),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 12),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: ProfileUserCardWidget(user: _userMap),
+        child: BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, authState) {
+            // --- ÉTAT : NON CONNECTÉ ---
+            if (authState is AuthUnauthenticated || authState is AuthInitial) {
+              return _buildNotConnectedView();
+            }
+
+            // --- ÉTAT : CHARGEMENT ---
+            if (authState is AuthLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            // --- ÉTAT : CONNECTÉ ---
+            if (authState is AuthAuthenticated) {
+              final user = authState.user;
+
+              return Column(
+                children: [
+                  ProfileAppBarWidget(userName: user.fullName),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 12),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: ProfileUserCardWidget(user: user),
+                          ),
+                          const SizedBox(height: 20),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: ProfileOrdersWidget(),
+                          ),
+                          const SizedBox(height: 20),
+                          const ProfileFavoritesWidget(),
+                          const SizedBox(height: 20),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: ProfileAddressesWidget(),
+                          ),
+                          const SizedBox(height: 20),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: ProfileSettingsWidget(onLogout: _onLogout),
+                          ),
+                          const SizedBox(height: 24),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 20),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: ProfileOrdersWidget(),
-                    ),
-                    const SizedBox(height: 20),
-                    const ProfileFavoritesWidget(),
-                    const SizedBox(height: 20),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: ProfileAddressesWidget(),
-                    ),
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: ProfileSettingsWidget(onLogout: _onLogout),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-                ),
-              ),
-            ),
-          ],
+                  ),
+                ],
+              );
+            }
+
+            // Fallback
+            return _buildNotConnectedView();
+          },
         ),
       ),
       bottomNavigationBar: AppNavigation(
         currentIndex: 4,
         onTap: _onNavTap,
         cartCount: 2,
+      ),
+    );
+  }
+
+  Widget _buildNotConnectedView() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppTheme.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.person_outline_rounded,
+                size: 40,
+                color: AppTheme.primary,
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Pas encore connecté',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1A1A1A),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Connectez-vous pour accéder à votre profil,\nvos commandes et vos favoris.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: Color(0xFF888888),
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () => context.push(AppRoutes.loginScreen),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Se connecter',
+                  style: TextStyle(fontSize: 15, color: Colors.white),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton(
+                onPressed: () => context.push(AppRoutes.signUpScreen),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.primary,
+                  side: const BorderSide(color: AppTheme.primary),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Créer un compte',
+                  style: TextStyle(fontSize: 15),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
