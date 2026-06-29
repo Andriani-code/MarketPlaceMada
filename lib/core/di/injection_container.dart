@@ -32,6 +32,15 @@ import 'package:marketplacemada/features/panier/domain/usecases/update_quantite_
 import 'package:marketplacemada/features/panier/domain/usecases/clear_panier_usecase.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
 
+// Produits
+import 'package:marketplacemada/features/produits/data/datasources/produit_remote_datasource.dart';
+import 'package:marketplacemada/features/produits/data/repositories/produit_repository_impl.dart';
+import 'package:marketplacemada/features/produits/domain/repositories/produit_repository.dart';
+import 'package:marketplacemada/features/produits/domain/usecases/get_produits_populaires_usecase.dart';
+import 'package:marketplacemada/features/produits/domain/usecases/get_produits_by_categorie_usecase.dart';
+import 'package:marketplacemada/features/produits/domain/usecases/search_produits_usecase.dart';
+import 'package:marketplacemada/features/produits/presentation/bloc/produit_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -132,6 +141,34 @@ Future<void> initDependencies() async {
       removePanierUseCase: sl(),
       updateQuantiteUseCase: sl(),
       clearPanierUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
+  // Produits
+  // ==========================================
+
+  // Data sources
+  sl.registerLazySingleton<ProduitRemoteDataSource>(
+    () => ProduitRemoteDataSource(sl()),
+  );
+
+  // Repository implementations
+  sl.registerLazySingleton<ProduitRepository>(
+    () => ProduitRepositoryImpl(sl()),
+  );
+
+  // Use cases
+  sl.registerLazySingleton(() => GetProduitsPopulairesUseCase(sl()));
+  sl.registerLazySingleton(() => GetProduitsByCategorieUseCase(sl()));
+  sl.registerLazySingleton(() => SearchProduitsUseCase(sl()));
+
+  // Blocs
+  sl.registerFactory(
+    () => ProduitBloc(
+      getProduitsPopulairesUseCase: sl(),
+      getProduitsByCategorieUseCase: sl(),
+      searchProduitsUseCase: sl(),
     ),
   );
 }

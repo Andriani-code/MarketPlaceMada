@@ -16,30 +16,35 @@ class _HomeCategoriesWidgetState extends State<HomeCategoriesWidget> {
 
   final List<Map<String, dynamic>> _categories = [
     {
+      'id': 1,
       'label': 'Artisanat',
       'iconName': 'shopping_bag',
       'color': 0xFF2A5F2A,
       'bgColor': 0xFFE8F5E8,
     },
     {
+      'id': 2,
       'label': 'Mode &\nAccessoires',
       'iconName': 'checkroom',
       'color': 0xFFF5A623,
       'bgColor': 0xFFFFF3E0,
     },
     {
+      'id': 3,
       'label': 'Maison &\nDécoration',
       'iconName': 'spa',
       'color': 0xFF2A5F2A,
       'bgColor': 0xFFE8F5E8,
     },
     {
+      'id': 4,
       'label': 'Beauté &\nBien-être',
       'iconName': 'volunteer_activism',
       'color': 0xFFE91E8C,
       'bgColor': 0xFFFCE4EC,
     },
     {
+      'id': 5,
       'label': 'Alimentation',
       'iconName': 'kitchen',
       'color': 0xFFF5A623,

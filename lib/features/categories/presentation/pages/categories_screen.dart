@@ -17,6 +17,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   final List<Map<String, dynamic>> _featuredCategories = [
     {
+      'id': 1,
       'label': 'Artisanat',
       'iconName': 'shopping_bag',
       'color': 0xFF2A5F2A,
@@ -26,6 +27,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 124,
     },
     {
+      'id': 2,
       'label': 'Mode &\nAccessoires',
       'iconName': 'checkroom',
       'color': 0xFFF5A623,
@@ -35,6 +37,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 89,
     },
     {
+      'id': 3,
       'label': 'Maison &\nDécoration',
       'iconName': 'spa',
       'color': 0xFF2A5F2A,
@@ -43,6 +46,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 67,
     },
     {
+      'id': 4,
       'label': 'Beauté &\nBien-être',
       'iconName': 'volunteer_activism',
       'color': 0xFFE91E8C,
@@ -54,6 +58,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   final List<Map<String, dynamic>> _allCategories = [
     {
+      'id': 1,
       'label': 'Artisanat',
       'iconName': 'shopping_bag',
       'color': 0xFF2A5F2A,
@@ -61,6 +66,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 124,
     },
     {
+      'id': 2,
       'label': 'Mode &\nAccessoires',
       'iconName': 'checkroom',
       'color': 0xFFF5A623,
@@ -68,6 +74,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 89,
     },
     {
+      'id': 3,
       'label': 'Maison &\nDécoration',
       'iconName': 'spa',
       'color': 0xFF2A5F2A,
@@ -75,6 +82,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 67,
     },
     {
+      'id': 4,
       'label': 'Beauté &\nBien-être',
       'iconName': 'volunteer_activism',
       'color': 0xFFE91E8C,
@@ -82,6 +90,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 45,
     },
     {
+      'id': 5,
       'label': 'Alimentation',
       'iconName': 'kitchen',
       'color': 0xFFF5A623,
@@ -89,6 +98,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 78,
     },
     {
+      'id': 6,
       'label': 'Bijoux &\nMontres',
       'iconName': 'watch',
       'color': 0xFF9E9E9E,
@@ -96,6 +106,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 56,
     },
     {
+      'id': 7,
       'label': 'Jeux &\nJouets',
       'iconName': 'toys',
       'color': 0xFFF5A623,
@@ -103,6 +114,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 33,
     },
     {
+      'id': 8,
       'label': 'Produits\nd\'Épicerie',
       'iconName': 'local_grocery_store',
       'color': 0xFF8D6E63,
@@ -110,6 +122,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 92,
     },
     {
+      'id': 9,
       'label': 'Art Malgache',
       'iconName': 'palette',
       'color': 0xFF8D6E63,
@@ -117,6 +130,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 41,
     },
     {
+      'id': 10,
       'label': 'Valilla',
       'iconName': 'local_florist',
       'color': 0xFF8D6E63,
@@ -124,6 +138,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 18,
     },
     {
+      'id': 11,
       'label': 'Musique &\nInstruments',
       'iconName': 'music_note',
       'color': 0xFFF5A623,
@@ -131,6 +146,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 27,
     },
     {
+      'id': 12,
       'label': 'Santé',
       'iconName': 'local_hospital',
       'color': 0xFFE53935,
@@ -138,6 +154,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 39,
     },
     {
+      'id': 13,
       'label': 'Sports &\nLoisirs',
       'iconName': 'sports_soccer',
       'color': 0xFF2A5F2A,
@@ -145,6 +162,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 51,
     },
     {
+      'id': 14,
       'label': 'Vêtements\nTraditionnels',
       'iconName': 'dry_cleaning',
       'color': 0xFFE91E8C,
@@ -152,6 +170,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       'productCount': 63,
     },
     {
+      'id': 15,
       'label': 'Papeterie',
       'iconName': 'edit_note',
       'color': 0xFFF5A623,

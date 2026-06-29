@@ -8,6 +8,10 @@ import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.d
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_state.dart';
 import 'package:marketplacemada/features/favoris/domain/entities/favori_entity.dart';
+import 'package:marketplacemada/features/produits/presentation/bloc/produit_bloc.dart';
+import 'package:marketplacemada/features/produits/presentation/bloc/produit_event.dart';
+import 'package:marketplacemada/features/produits/presentation/bloc/produit_state.dart';
+import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 
 class CategoryDetailScreen extends StatefulWidget {
   final Map<String, dynamic>? categoryData;
@@ -21,74 +25,19 @@ class CategoryDetailScreen extends StatefulWidget {
 class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
   String _sortBy = 'Populaires';
 
-  final List<Map<String, dynamic>> _products = [
-    {
-      'id': 1,
-      'name': 'Sac en raphia fait main',
-      'price': 60000,
-      'rating': 4.8,
-      'reviews': 120,
-      'imageUrl':
-          'https://img.rocket.new/generatedImages/rocket_gen_img_199eb8512-1766966892932.png',
-      'semanticLabel':
-          'Handwoven natural raphia tote bag with leather handles on beige background',
-    },
-    {
-      'id': 2,
-      'name': 'Éléphant en bois sculpté',
-      'price': 45000,
-      'rating': 4.6,
-      'reviews': 98,
-      'imageUrl':
-          'https://img.rocket.new/generatedImages/rocket_gen_img_16415336e-1772237325895.png',
-      'semanticLabel':
-          'Hand-carved dark rosewood elephant sculpture in walking pose',
-    },
-    {
-      'id': 3,
-      'name': 'Robe en wax',
-      'price': 70000,
-      'rating': 4.7,
-      'reviews': 76,
-      'imageUrl':
-          'https://img.rocket.new/generatedImages/rocket_gen_img_14ccc7b51-1772633809152.png',
-      'semanticLabel':
-          'Vibrant red green yellow traditional wax print African dress',
-    },
-    {
-      'id': 4,
-      'name': 'Panier mural décoratif',
-      'price': 35000,
-      'rating': 4.5,
-      'reviews': 64,
-      'imageUrl':
-          'https://images.unsplash.com/photo-1734456415428-7c773f1aa049',
-      'semanticLabel':
-          'Round woven wall basket with black and tan geometric spiral pattern',
-    },
-    {
-      'id': 5,
-      'name': 'Ustensiles en bois',
-      'price': 25000,
-      'rating': 4.4,
-      'reviews': 53,
-      'imageUrl':
-          'https://images.unsplash.com/photo-1664794507691-bb6b28794883',
-      'semanticLabel':
-          'Wooden spoon and fork set in a round wooden holder on beige background',
-    },
-    {
-      'id': 6,
-      'name': 'Panier avec couvercle',
-      'price': 40000,
-      'rating': 4.6,
-      'reviews': 81,
-      'imageUrl':
-          'https://images.unsplash.com/photo-1732408577748-d0077218fe0d',
-      'semanticLabel':
-          'Handwoven basket with lid in black and tan pattern on white background',
-    },
-  ];
+  int? get _idCategorie => widget.categoryData?['id'] as int?;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProduits();
+  }
+
+  void _loadProduits() {
+    if (_idCategorie != null) {
+      context.read<ProduitBloc>().add(LoadProduitsByCategorie(_idCategorie!));
+    }
+  }
 
   void _showSortOptions() {
     showModalBottomSheet(
@@ -102,10 +51,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Trier par',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-            ),
+            const Text('Trier par', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             ...['Populaires', 'Prix croissant', 'Prix décroissant', 'Mieux notés'].map(
               (opt) => ListTile(
@@ -191,54 +137,59 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     final description =
         args?['description'] as String? ??
         'Découvrez des créations uniques faites à la main par des artisans malgaches.';
-    final productCount = args?['productCount'] as int? ?? 124;
     final cleanName = categoryName.replaceAll('\n', ' ');
 
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundLight,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildAppBar(cleanName),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildCategoryHeader(
-                      cleanName, categoryIcon, categoryColor, categoryBgColor,
-                      description, productCount,
+    return BlocBuilder<ProduitBloc, ProduitState>(
+      builder: (context, prodState) {
+        final produits = prodState is ProduitLoaded ? prodState.produits : <ProduitEntity>[];
+
+        return Scaffold(
+          backgroundColor: AppTheme.backgroundLight,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(cleanName),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildCategoryHeader(
+                          cleanName, categoryIcon, categoryColor, categoryBgColor,
+                          description, produits.length,
+                        ),
+                        const SizedBox(height: 12),
+                        _buildFilterBar(),
+                        const SizedBox(height: 12),
+                        _buildProductGrid(prodState),
+                        const SizedBox(height: 24),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    _buildFilterBar(),
-                    const SizedBox(height: 12),
-                    _buildProductGrid(),
-                    const SizedBox(height: 24),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: AppNavigation(
-        currentIndex: 1,
-        onTap: (index) {
-          if (index == 0) {
-            context.go(AppRoutes.homeScreen);
-          } else if (index == 1) {
-            context.push(AppRoutes.categoriesScreen);
-          } else if (index == 2) {
-            context.push(AppRoutes.favoritesScreen);
-          } else if (index == 3) {
-            context.push(AppRoutes.cartScreen);
-          } else if (index == 4) {
-            context.push(AppRoutes.profileScreen);
-          }
-        },
-        cartCount: 0,
-      ),
+          ),
+          bottomNavigationBar: AppNavigation(
+            currentIndex: 1,
+            onTap: (index) {
+              if (index == 0) {
+                context.go(AppRoutes.homeScreen);
+              } else if (index == 1) {
+                context.push(AppRoutes.categoriesScreen);
+              } else if (index == 2) {
+                context.push(AppRoutes.favoritesScreen);
+              } else if (index == 3) {
+                context.push(AppRoutes.cartScreen);
+              } else if (index == 4) {
+                context.push(AppRoutes.profileScreen);
+              }
+            },
+            cartCount: 0,
+          ),
+        );
+      },
     );
   }
 
@@ -359,12 +310,63 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     );
   }
 
-  Widget _buildProductGrid() {
+  Widget _buildProductGrid(ProduitState prodState) {
     return BlocBuilder<FavoriBloc, FavoriState>(
-      builder: (context, state) {
+      builder: (context, favState) {
         final favoris =
-            state is FavoriLoaded ? state.favoris : <FavoriEntity>[];
+            favState is FavoriLoaded ? favState.favoris : <FavoriEntity>[];
         final favoriIds = favoris.map((f) => f.idProduit).toSet();
+
+        if (prodState is ProduitLoading) {
+          return const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (prodState is ProduitError) {
+          return Padding(
+            padding: const EdgeInsets.all(32),
+            child: Center(
+              child: Column(
+                children: [
+                  CustomIconWidget(iconName: 'error_outline', color: const Color(0xFFCCCCCC), size: 48),
+                  const SizedBox(height: 12),
+                  Text(
+                    prodState.message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 14, color: Color(0xFF888888)),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _loadProduits,
+                    child: const Text('Réessayer'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        final produits = prodState is ProduitLoaded ? prodState.produits : <ProduitEntity>[];
+
+        if (produits.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(
+              child: Column(
+                children: [
+                  CustomIconWidget(iconName: 'inventory_2', color: Color(0xFFCCCCCC), size: 48),
+                  SizedBox(height: 12),
+                  Text(
+                    'Aucun produit dans cette catégorie',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF888888)),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -377,11 +379,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               mainAxisSpacing: 12,
               childAspectRatio: 0.68,
             ),
-            itemCount: _products.length,
+            itemCount: produits.length,
             itemBuilder: (context, index) {
-              final product = _products[index];
-              final productId = product['id'] as int;
-              final isFav = favoriIds.contains(productId);
+              final product = produits[index];
+              final isFav = favoriIds.contains(product.idProduit);
+              final imageUrl = product.imageUrl ?? '';
               return Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -405,11 +407,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                             topRight: Radius.circular(16),
                           ),
                           child: CustomImageWidget(
-                            imageUrl: product['imageUrl'] as String,
+                            imageUrl: imageUrl,
                             width: double.infinity,
                             height: 140,
                             fit: BoxFit.cover,
-                            semanticLabel: product['semanticLabel'] as String,
                           ),
                         ),
                         Positioned(
@@ -421,7 +422,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                               if (authState is AuthAuthenticated) {
                                 context.read<FavoriBloc>().add(ToggleFavori(
                                   idClient: authState.user.id,
-                                  idProduit: productId,
+                                  idProduit: product.idProduit,
                                 ));
                               }
                             },
@@ -452,7 +453,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            product['name'] as String,
+                            product.nom,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -464,7 +465,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${_formatPrice(product['price'] as int)} Ar',
+                            '${_formatPrice(product.prix.toInt())} Ar',
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -472,16 +473,20 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.star, color: Color(0xFFF5A623), size: 12),
-                              const SizedBox(width: 2),
-                              Text(
-                                '${product['rating']} (${product['reviews']})',
-                                style: const TextStyle(fontSize: 10, color: Color(0xFF666666)),
-                              ),
-                            ],
-                          ),
+                          if (product.nomVendeur != null)
+                            Row(
+                              children: [
+                                const Icon(Icons.storefront_outlined, color: AppTheme.primary, size: 12),
+                                const SizedBox(width: 3),
+                                Expanded(
+                                  child: Text(
+                                    product.nomVendeur!,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 10, color: Color(0xFF666666)),
+                                  ),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                     ),
