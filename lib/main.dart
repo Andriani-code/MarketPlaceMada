@@ -16,6 +16,9 @@ import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.da
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
 import 'package:marketplacemada/features/produits/presentation/bloc/produit_bloc.dart';
 import 'package:marketplacemada/features/categories/presentation/bloc/categorie_bloc.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_bloc.dart';
+import 'package:marketplacemada/features/paiement/presentation/bloc/paiement_bloc.dart';
+import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -59,6 +62,9 @@ class MyApp extends StatelessWidget {
         BlocProvider<PanierBloc>(create: (_) => sl<PanierBloc>()),
         BlocProvider<ProduitBloc>(create: (_) => sl<ProduitBloc>()),
         BlocProvider<CategorieBloc>(create: (_) => sl<CategorieBloc>()),
+        BlocProvider<CommandeBloc>(create: (_) => sl<CommandeBloc>()),
+        BlocProvider<PaiementBloc>(create: (_) => sl<PaiementBloc>()),
+        BlocProvider<AdresseBloc>(create: (_) => sl<AdresseBloc>()),
       ],
       child: _AuthListener(
         child: Sizer(

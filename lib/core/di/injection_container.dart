@@ -48,6 +48,34 @@ import 'package:marketplacemada/features/categories/domain/repositories/categori
 import 'package:marketplacemada/features/categories/domain/usecases/get_categories_usecase.dart';
 import 'package:marketplacemada/features/categories/presentation/bloc/categorie_bloc.dart';
 
+// Commande (Order)
+import 'package:marketplacemada/features/orders/data/datasources/commande_remote_datasource.dart';
+import 'package:marketplacemada/features/orders/data/repositories/commande_repository_impl.dart';
+import 'package:marketplacemada/features/orders/domain/repositories/commande_repository.dart';
+import 'package:marketplacemada/features/orders/domain/usecases/create_commande_usecase.dart';
+import 'package:marketplacemada/features/orders/domain/usecases/get_commandes_client_usecase.dart';
+import 'package:marketplacemada/features/orders/domain/usecases/update_statut_commande_usecase.dart';
+import 'package:marketplacemada/features/orders/presentation/bloc/commande_bloc.dart';
+
+// Paiement
+import 'package:marketplacemada/features/paiement/data/datasources/paiement_remote_datasource.dart';
+import 'package:marketplacemada/features/paiement/data/repositories/paiement_repository_impl.dart';
+import 'package:marketplacemada/features/paiement/domain/repositories/paiement_repository.dart';
+import 'package:marketplacemada/features/paiement/domain/usecases/create_paiement_usecase.dart';
+import 'package:marketplacemada/features/paiement/domain/usecases/enregistrer_preuve_usecase.dart';
+import 'package:marketplacemada/features/paiement/domain/usecases/get_paiements_en_attente_usecase.dart';
+import 'package:marketplacemada/features/paiement/domain/usecases/update_statut_paiement_usecase.dart';
+import 'package:marketplacemada/features/paiement/domain/usecases/get_compte_mobile_money_usecase.dart';
+import 'package:marketplacemada/features/paiement/presentation/bloc/paiement_bloc.dart';
+
+// Admin (Validation vendeurs)
+import 'package:marketplacemada/features/admin/data/datasources/vendeur_admin_datasource.dart';
+import 'package:marketplacemada/features/admin/data/repositories/vendeur_admin_repository_impl.dart';
+import 'package:marketplacemada/features/admin/domain/repositories/vendeur_admin_repository.dart';
+import 'package:marketplacemada/features/admin/domain/usecases/get_vendeurs_en_attente_usecase.dart';
+import 'package:marketplacemada/features/admin/domain/usecases/update_statut_vendeur_usecase.dart';
+import 'package:marketplacemada/features/admin/presentation/bloc/vendeur_admin_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -59,23 +87,16 @@ Future<void> initDependencies() async {
   // Auth
   // ==========================================
 
-  // Data sources
   sl.registerLazySingleton<AuthRemoteDataSource>(
     () => AuthRemoteDataSource(sl()),
   );
-
-  // Repository implementations
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl()),
   );
-
-  // Use cases
   sl.registerLazySingleton(() => LoginUseCase(sl()));
   sl.registerLazySingleton(() => SignupUseCase(sl()));
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
   sl.registerLazySingleton(() => GetCurrentUserUseCase(sl()));
-
-  // Blocs
   sl.registerFactory(
     () => AuthBloc(
       loginUseCase: sl(),
@@ -89,25 +110,18 @@ Future<void> initDependencies() async {
   // Favoris
   // ==========================================
 
-  // Data sources
   sl.registerLazySingleton<FavoriRemoteDataSource>(
     () => FavoriRemoteDataSource(sl()),
   );
-
-  // Repository implementations
   sl.registerLazySingleton<FavoriRepository>(
     () => FavoriRepositoryImpl(sl()),
   );
-
-  // Use cases
   sl.registerLazySingleton(() => GetFavorisUseCase(sl()));
   sl.registerLazySingleton(() => ToggleFavoriUseCase(sl()));
   sl.registerLazySingleton(() => CheckFavoriUseCase(sl()));
   sl.registerLazySingleton(() => GetFavorisVendeursUseCase(sl()));
   sl.registerLazySingleton(() => ToggleFavoriVendeurUseCase(sl()));
   sl.registerLazySingleton(() => CheckFavoriVendeurUseCase(sl()));
-
-  // Blocs
   sl.registerFactory(
     () => FavoriBloc(
       getFavorisUseCase: sl(),
@@ -123,24 +137,17 @@ Future<void> initDependencies() async {
   // Panier
   // ==========================================
 
-  // Data sources
   sl.registerLazySingleton<PanierRemoteDataSource>(
     () => PanierRemoteDataSource(sl()),
   );
-
-  // Repository implementations
   sl.registerLazySingleton<PanierRepository>(
     () => PanierRepositoryImpl(sl()),
   );
-
-  // Use cases
   sl.registerLazySingleton(() => GetPanierUseCase(sl()));
   sl.registerLazySingleton(() => AddPanierUseCase(sl()));
   sl.registerLazySingleton(() => RemovePanierUseCase(sl()));
   sl.registerLazySingleton(() => UpdateQuantiteUseCase(sl()));
   sl.registerLazySingleton(() => ClearPanierUseCase(sl()));
-
-  // Blocs
   sl.registerFactory(
     () => PanierBloc(
       getPanierUseCase: sl(),
@@ -155,22 +162,15 @@ Future<void> initDependencies() async {
   // Produits
   // ==========================================
 
-  // Data sources
   sl.registerLazySingleton<ProduitRemoteDataSource>(
     () => ProduitRemoteDataSource(sl()),
   );
-
-  // Repository implementations
   sl.registerLazySingleton<ProduitRepository>(
     () => ProduitRepositoryImpl(sl()),
   );
-
-  // Use cases
   sl.registerLazySingleton(() => GetProduitsPopulairesUseCase(sl()));
   sl.registerLazySingleton(() => GetProduitsByCategorieUseCase(sl()));
   sl.registerLazySingleton(() => SearchProduitsUseCase(sl()));
-
-  // Blocs
   sl.registerFactory(
     () => ProduitBloc(
       getProduitsPopulairesUseCase: sl(),
@@ -191,4 +191,69 @@ Future<void> initDependencies() async {
   );
   sl.registerLazySingleton(() => GetCategoriesUseCase(sl()));
   sl.registerFactory(() => CategorieBloc(getCategoriesUseCase: sl()));
+
+  // ==========================================
+  // Commande (Order)
+  // ==========================================
+
+  sl.registerLazySingleton<CommandeRemoteDataSource>(
+    () => CommandeRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<CommandeRepository>(
+    () => CommandeRepositoryImpl(sl(), sl()),
+  );
+  sl.registerLazySingleton(() => CreateCommandeUseCase(sl()));
+  sl.registerLazySingleton(() => GetCommandesClientUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateStatutCommandeUseCase(sl()));
+  sl.registerFactory(
+    () => CommandeBloc(
+      createCommandeUseCase: sl(),
+      getCommandesClientUseCase: sl(),
+      updateStatutCommandeUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
+  // Paiement
+  // ==========================================
+
+  sl.registerLazySingleton<PaiementRemoteDataSource>(
+    () => PaiementRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<PaiementRepository>(
+    () => PaiementRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => CreatePaiementUseCase(sl()));
+  sl.registerLazySingleton(() => EnregistrerPreuveUseCase(sl()));
+  sl.registerLazySingleton(() => GetPaiementsEnAttenteUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateStatutPaiementUseCase(sl()));
+  sl.registerLazySingleton(() => GetCompteMobileMoneyUseCase(sl()));
+  sl.registerFactory(
+    () => PaiementBloc(
+      createPaiementUseCase: sl(),
+      enregistrerPreuveUseCase: sl(),
+      getPaiementsEnAttenteUseCase: sl(),
+      updateStatutPaiementUseCase: sl(),
+      getCompteMobileMoneyUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
+  // Admin (Validation vendeurs)
+  // ==========================================
+
+  sl.registerLazySingleton<VendeurAdminRemoteDataSource>(
+    () => VendeurAdminRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<VendeurAdminRepository>(
+    () => VendeurAdminRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetVendeursEnAttenteUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateStatutVendeurUseCase(sl()));
+  sl.registerFactory(
+    () => VendeurAdminBloc(
+      getVendeursEnAttenteUseCase: sl(),
+      updateStatutVendeurUseCase: sl(),
+    ),
+  );
 }
