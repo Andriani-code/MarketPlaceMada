@@ -68,6 +68,11 @@ class AppTheme {
       scrolledUnderElevation: 1,
       centerTitle: true,
       iconTheme: IconThemeData(color: Color(0xFF1A1A1A)),
+      titleTextStyle: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        color: Color(0xFF1A1A1A),
+      ),
     ),
     cardTheme: CardThemeData(
       color: surfaceLight,
@@ -104,7 +109,7 @@ class AppTheme {
   static ThemeData get darkTheme => ThemeData(
     useMaterial3: true,
     colorScheme: const ColorScheme.dark(
-      primary: primary,
+      primary: primaryLight,
       onPrimary: Colors.white,
       primaryContainer: Color(0xFF1A3A1A),
       onPrimaryContainer: Color(0xFFB8D8B8),
@@ -120,31 +125,64 @@ class AppTheme {
     scaffoldBackgroundColor: backgroundDark,
     textTheme: GoogleFonts.nunitoSansTextTheme(
       const TextTheme(
-        displayLarge: TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.w800,
-          color: Color(0xFFE6E6E6),
-        ),
-        headlineLarge: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.w700,
-          color: Color(0xFFE6E6E6),
-        ),
-        titleLarge: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          color: Color(0xFFE6E6E6),
-        ),
-        bodyLarge: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w400,
-          color: Color(0xFFE6E6E6),
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-          color: Color(0xFFCCCCCC),
-        ),
+        displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: Color(0xFFE6E6E6)),
+        displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Color(0xFFE6E6E6)),
+        headlineLarge: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Color(0xFFE6E6E6)),
+        headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFFE6E6E6)),
+        headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFFE6E6E6)),
+        titleLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFFE6E6E6)),
+        titleMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFE6E6E6)),
+        titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFE6E6E6)),
+        bodyLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w400, color: Color(0xFFE6E6E6)),
+        bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFFCCCCCC)),
+        bodySmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF999999)),
+        labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFFE6E6E6)),
+        labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFCCCCCC)),
+        labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF999999)),
+      ),
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: surfaceDark,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      centerTitle: true,
+      iconTheme: IconThemeData(color: Color(0xFFE6E6E6)),
+      titleTextStyle: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        color: Color(0xFFE6E6E6),
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: surfaceDark,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: const Color(0xFF2A2A2A),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF8A8A8A)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFF4A4A4A)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: primaryLight, width: 2),
+      ),
+      labelStyle: const TextStyle(color: Color(0xFFCCCCCC)),
+      hintStyle: const TextStyle(color: Color(0xFF888888)),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: primaryLight,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),
     ),
   );

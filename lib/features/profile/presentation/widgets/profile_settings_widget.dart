@@ -14,9 +14,9 @@ class ProfileSettingsWidget extends StatelessWidget {
       {
         'iconName': 'person_outlined',
         'label': 'Informations personnelles',
-        'route': null,
+        'route': AppRoutes.personalInfoScreen,
       },
-      {'iconName': 'lock', 'label': 'Sécurité', 'route': null},
+      {'iconName': 'lock', 'label': 'Sécurité', 'route': AppRoutes.securityScreen},
       {
         'iconName': 'notifications_outlined',
         'label': 'Notifications',

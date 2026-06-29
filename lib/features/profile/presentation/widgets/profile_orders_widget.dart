@@ -1,4 +1,6 @@
 
+import 'package:go_router/go_router.dart';
+import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
 
 class ProfileOrdersWidget extends StatelessWidget {
@@ -44,7 +46,7 @@ class ProfileOrdersWidget extends StatelessWidget {
               ),
             ),
             GestureDetector(
-              onTap: () {},
+              onTap: () => context.push(AppRoutes.ordersListScreen),
               child: const Text(
                 'Voir tout',
                 style: TextStyle(
@@ -77,7 +79,7 @@ class ProfileOrdersWidget extends StatelessWidget {
               final hasCount = status['hasCount'] as bool;
               final showBadge = hasCount && count > 0;
               return GestureDetector(
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.ordersListScreen),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

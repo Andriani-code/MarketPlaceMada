@@ -9,6 +9,11 @@ import 'package:marketplacemada/features/notifications/presentation/pages/notifi
 
 import 'package:marketplacemada/features/auth/presentation/pages/login_page.dart';
 import 'package:marketplacemada/features/auth/presentation/pages/sign_up_page.dart';
+import 'package:marketplacemada/features/profile/presentation/pages/personal_info_screen.dart';
+import 'package:marketplacemada/features/profile/presentation/pages/security_screen.dart';
+import 'package:marketplacemada/features/orders/presentation/pages/orders_list_screen.dart';
+import 'package:marketplacemada/features/orders/presentation/pages/order_detail_screen.dart';
+import 'package:marketplacemada/features/checkout/presentation/pages/checkout_screen.dart';
 
 class AppRoutes {
   static const String initial = '/';
@@ -21,6 +26,11 @@ class AppRoutes {
   static const String categoriesScreen = '/categories-screen';
   static const String categoryDetailScreen = '/category-detail-screen';
   static const String notificationsScreen = '/notifications-screen';
+  static const String personalInfoScreen = '/personal-info-screen';
+  static const String securityScreen = '/security-screen';
+  static const String ordersListScreen = '/orders-list-screen';
+  static const String orderDetailScreen = '/order-detail-screen';
+  static const String checkoutScreen = '/checkout-screen';
 
   static final GoRouter router = GoRouter(
     initialLocation: initial,
@@ -40,6 +50,16 @@ class AppRoutes {
         ),
       ),
       GoRoute(path: notificationsScreen, builder: (context, state) => const NotificationsScreen()),
+      GoRoute(path: personalInfoScreen, builder: (context, state) => const PersonalInfoScreen()),
+      GoRoute(path: securityScreen, builder: (context, state) => const SecurityScreen()),
+      GoRoute(path: ordersListScreen, builder: (context, state) => const OrdersListScreen()),
+      GoRoute(
+        path: orderDetailScreen,
+        builder: (context, state) => OrderDetailScreen(
+          orderData: state.extra as Map<String, dynamic>?,
+        ),
+      ),
+      GoRoute(path: checkoutScreen, builder: (context, state) => const CheckoutScreen()),
     ],
   );
 }

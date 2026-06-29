@@ -234,7 +234,7 @@ class _CartScreenState extends State<CartScreen> {
                           subtotal: _subtotal,
                           deliveryFee: _deliveryFee,
                           selectedCount: _selectedCount,
-                          onCheckout: () {},
+                          onCheckout: () => context.push(AppRoutes.checkoutScreen),
                         ),
                       ),
                     const SizedBox(height: 24),
