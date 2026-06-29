@@ -1,6 +1,14 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:marketplacemada/features/favoris/domain/entities/favori_entity.dart';
+import 'package:marketplacemada/features/favoris/domain/entities/favori_vendeur_entity.dart';
+import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
+import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
+import 'package:marketplacemada/features/favoris/presentation/bloc/favori_state.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -12,124 +20,21 @@ class FavoritesScreen extends StatefulWidget {
 class _FavoritesScreenState extends State<FavoritesScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final int _cartCount = 2;
-
-  final List<Map<String, dynamic>> _favoriteProducts = [
-    {
-      'name': 'Sac en raphia fait main',
-      'price': 60000,
-      'rating': 4.8,
-      'reviews': 120,
-      'vendor': 'Artisan Rova',
-      'imageUrl':
-          'https://img.rocket.new/generatedImages/rocket_gen_img_199eb8512-1766966892932.png',
-      'semanticLabel':
-          'Handwoven natural raphia tote bag with leather handles on beige background',
-    },
-    {
-      'name': 'Éléphant en bois sculpté',
-      'price': 45000,
-      'rating': 4.6,
-      'reviews': 98,
-      'vendor': 'Bois et Traditions',
-      'imageUrl':
-          'https://img.rocket.new/generatedImages/rocket_gen_img_16415336e-1772237325895.png',
-      'semanticLabel':
-          'Hand-carved dark rosewood elephant sculpture in walking pose',
-    },
-    {
-      'name': 'Robe en wax',
-      'price': 70000,
-      'rating': 4.7,
-      'reviews': 76,
-      'vendor': 'Mode & Confections',
-      'imageUrl':
-          'https://img.rocket.new/generatedImages/rocket_gen_img_14ccc7b51-1772633809152.png',
-      'semanticLabel':
-          'Vibrant red green yellow traditional wax print African dress',
-    },
-    {
-      'name': 'Panier mural décoratif',
-      'price': 35000,
-      'rating': 4.5,
-      'reviews': 64,
-      'vendor': 'Déco Malgache',
-      'imageUrl':
-          'https://images.unsplash.com/photo-1734456415428-7c773f1aa049',
-      'semanticLabel':
-          'Round woven wall basket with black and tan geometric spiral pattern',
-    },
-    {
-      'name': 'Plante d\'intérieur – Zamioculcas',
-      'price': 20000,
-      'rating': 4.6,
-      'reviews': 42,
-      'vendor': 'Green Mada',
-      'imageUrl':
-          'https://images.unsplash.com/photo-1485955900006-10f4d324d411',
-      'semanticLabel':
-          'Green Zamioculcas plant in white ceramic pot on wooden surface',
-    },
-    {
-      'name': 'Ustensiles en bois',
-      'price': 25000,
-      'rating': 4.4,
-      'reviews': 53,
-      'vendor': 'Bois et Traditions',
-      'imageUrl':
-          'https://images.unsplash.com/photo-1664794507691-bb6b28794883',
-      'semanticLabel':
-          'Wooden spoon and fork set in a round wooden holder on beige background',
-    },
-  ];
-
-  final List<Map<String, dynamic>> _favoriteVendors = [
-    {
-      'name': 'Artisan Rova',
-      'specialty': 'Artisanat & Vannerie',
-      'rating': 4.9,
-      'products': 34,
-      'imageUrl':
-          'https://img.rocket.new/generatedImages/rocket_gen_img_1c4cdb119-1768491987787.png',
-      'semanticLabel':
-          'Artisan craftsman working with natural fibers in a workshop',
-    },
-    {
-      'name': 'Bois et Traditions',
-      'specialty': 'Sculpture sur bois',
-      'rating': 4.8,
-      'products': 52,
-      'imageUrl':
-          'https://images.unsplash.com/photo-1617857584972-71f63e831c1b',
-      'semanticLabel':
-          'Wooden sculptures and carvings displayed in a traditional shop',
-    },
-    {
-      'name': 'Mode & Confections',
-      'specialty': 'Mode & Accessoires',
-      'rating': 4.7,
-      'products': 28,
-      'imageUrl':
-          'https://images.unsplash.com/photo-1611202335960-b7daf8627da8',
-      'semanticLabel':
-          'Colorful traditional wax print fabric rolls in a textile shop',
-    },
-    {
-      'name': 'Déco Malgache',
-      'specialty': 'Maison & Décoration',
-      'rating': 4.6,
-      'products': 41,
-      'imageUrl':
-          'https://images.unsplash.com/photo-1682354004005-9454a5b5e8f7',
-      'semanticLabel':
-          'Handwoven decorative baskets and home decor items on display',
-    },
-  ];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _loadFavoris();
+  }
+
+  void _loadFavoris() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      final idClient = authState.user.id;
+      context.read<FavoriBloc>().add(LoadFavoris(idClient));
+      context.read<FavoriBloc>().add(LoadFavorisVendeurs(idClient));
+    }
   }
 
   @override
@@ -167,12 +72,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 12),
-            ...[
-              'Prix croissant',
-              'Prix décroissant',
-              'Mieux notés',
-              'Récemment ajoutés',
-            ].map(
+            ...['Prix croissant', 'Prix décroissant', 'Mieux notés', 'Récemment ajoutés'].map(
               (opt) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(opt, style: const TextStyle(fontSize: 14)),
@@ -197,7 +97,14 @@ class _FavoritesScreenState extends State<FavoritesScreen>
             Expanded(
               child: TabBarView(
                 controller: _tabController,
-                children: [_buildProductsTab(), _buildVendorsTab()],
+                children: [
+                  BlocBuilder<FavoriBloc, FavoriState>(
+                    builder: (context, state) => _buildProductsTab(state),
+                  ),
+                  BlocBuilder<FavoriBloc, FavoriState>(
+                    builder: (context, state) => _buildVendorsTab(state),
+                  ),
+                ],
               ),
             ),
           ],
@@ -206,7 +113,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       bottomNavigationBar: AppNavigation(
         currentIndex: 2,
         onTap: _onNavTap,
-        cartCount: _cartCount,
+        cartCount: 0,
       ),
     );
   }
@@ -251,41 +158,6 @@ class _FavoritesScreenState extends State<FavoritesScreen>
             icon: const Icon(Icons.search, color: Color(0xFF1A1A1A), size: 24),
             onPressed: () {},
           ),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              IconButton(
-                icon: const Icon(
-                  Icons.shopping_cart_outlined,
-                  color: Color(0xFF1A1A1A),
-                  size: 24,
-                ),
-                onPressed: () => context.push(AppRoutes.cartScreen),
-              ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: Container(
-                  width: 16,
-                  height: 16,
-                  decoration: const BoxDecoration(
-                    color: AppTheme.accent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Text(
-                      '2',
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -299,10 +171,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         labelColor: AppTheme.primary,
         unselectedLabelColor: const Color(0xFF888888),
         labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-        unselectedLabelStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
+        unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         indicatorColor: AppTheme.primary,
         indicatorWeight: 2.5,
         tabs: const [
@@ -313,7 +182,51 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     );
   }
 
-  Widget _buildProductsTab() {
+  Widget _buildProductsTab(FavoriState state) {
+    if (state is FavoriLoading && state is! FavoriLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (state is FavoriError && state is! FavoriLoaded) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomIconWidget(iconName: 'favorite_border', color: const Color(0xFFCCCCCC), size: 48),
+            const SizedBox(height: 12),
+            Text(
+              state.message,
+              style: const TextStyle(fontSize: 14, color: Color(0xFF888888)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final favoris = state is FavoriLoaded ? state.favoris : <FavoriEntity>[];
+
+    if (favoris.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomIconWidget(iconName: 'favorite_border', color: const Color(0xFFCCCCCC), size: 64),
+            const SizedBox(height: 16),
+            const Text(
+              'Aucun favori pour le moment',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF666666)),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Ajoutez des produits à vos favoris\nen cliquant sur le cœur ❤️',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: Color(0xFF999999)),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: [
         Padding(
@@ -322,7 +235,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${_favoriteProducts.length} favoris',
+                '${favoris.length} favori${favoris.length > 1 ? 's' : ''}',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -332,10 +245,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
               GestureDetector(
                 onTap: _showSortFilter,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
@@ -345,20 +255,9 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                     children: [
                       Icon(Icons.tune, size: 16, color: Color(0xFF444444)),
                       SizedBox(width: 6),
-                      Text(
-                        'Trier et filtrer',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF444444),
-                        ),
-                      ),
+                      Text('Trier et filtrer', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF444444))),
                       SizedBox(width: 4),
-                      Icon(
-                        Icons.keyboard_arrow_down,
-                        size: 16,
-                        color: Color(0xFF444444),
-                      ),
+                      Icon(Icons.keyboard_arrow_down, size: 16, color: Color(0xFF444444)),
                     ],
                   ),
                 ),
@@ -376,9 +275,21 @@ class _FavoritesScreenState extends State<FavoritesScreen>
               mainAxisSpacing: 12,
               childAspectRatio: 0.62,
             ),
-            itemCount: _favoriteProducts.length,
+            itemCount: favoris.length,
             itemBuilder: (context, index) {
-              return _FavoriteProductCard(product: _favoriteProducts[index]);
+              final fav = favoris[index];
+              return _FavoriteProductCard(
+                favori: fav,
+                onToggle: () {
+                  final authState = context.read<AuthBloc>().state;
+                  if (authState is AuthAuthenticated) {
+                    context.read<FavoriBloc>().add(ToggleFavori(
+                      idClient: authState.user.id,
+                      idProduit: fav.idProduit,
+                    ));
+                  }
+                },
+              );
             },
           ),
         ),
@@ -386,13 +297,42 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     );
   }
 
-  Widget _buildVendorsTab() {
+  Widget _buildVendorsTab(FavoriState state) {
+    if (state is FavoriLoading && state is! FavoriLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final vendeurs = state is FavoriLoaded ? state.favorisVendeurs : <FavoriVendeurEntity>[];
+
+    if (vendeurs.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomIconWidget(iconName: 'storefront', color: const Color(0xFFCCCCCC), size: 64),
+            const SizedBox(height: 16),
+            const Text(
+              'Aucun artisan suivi',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF666666)),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Suivez vos artisans préférés\npour ne rien manquer de leurs créations',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: Color(0xFF999999)),
+            ),
+          ],
+        ),
+      );
+    }
+
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       physics: const BouncingScrollPhysics(),
-      itemCount: _favoriteVendors.length,
+      itemCount: vendeurs.length,
       itemBuilder: (context, index) {
-        final vendor = _favoriteVendors[index];
+        final vendor = vendeurs[index];
+        final logoUrl = vendor.logoBoutique ?? '';
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(14),
@@ -412,11 +352,10 @@ class _FavoritesScreenState extends State<FavoritesScreen>
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: CustomImageWidget(
-                  imageUrl: vendor['imageUrl'] as String,
+                  imageUrl: logoUrl,
                   width: 64,
                   height: 64,
                   fit: BoxFit.cover,
-                  semanticLabel: vendor['semanticLabel'] as String,
                 ),
               ),
               const SizedBox(width: 12),
@@ -425,72 +364,44 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      vendor['name'] as String,
+                      vendor.nomBoutique ?? 'Boutique',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Color(0xFF1A1A1A),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      vendor['specialty'] as String,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF888888),
+                    if (vendor.description != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        vendor.description!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.star,
-                          color: Color(0xFFF5A623),
-                          size: 14,
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${vendor['rating']}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF444444),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.inventory_2_outlined,
-                          color: AppTheme.primary,
-                          size: 13,
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${vendor['products']} produits',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF888888),
-                          ),
-                        ),
-                      ],
-                    ),
+                    ],
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'Voir',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primary,
+              GestureDetector(
+                onTap: () {
+                  final authState = context.read<AuthBloc>().state;
+                  if (authState is AuthAuthenticated) {
+                    context.read<FavoriBloc>().add(ToggleFavoriVendeur(
+                      idClient: authState.user.id,
+                      idVendeur: vendor.idVendeur,
+                    ));
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppTheme.error.withAlpha(30),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'Retirer',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.error),
                   ),
                 ),
               ),
@@ -503,19 +414,20 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 }
 
 class _FavoriteProductCard extends StatefulWidget {
-  final Map<String, dynamic> product;
+  final FavoriEntity favori;
+  final VoidCallback onToggle;
 
-  const _FavoriteProductCard({required this.product});
+  const _FavoriteProductCard({required this.favori, required this.onToggle});
 
   @override
   State<_FavoriteProductCard> createState() => _FavoriteProductCardState();
 }
 
 class _FavoriteProductCardState extends State<_FavoriteProductCard> {
-  bool _isFavorite = true;
-
   @override
   Widget build(BuildContext context) {
+    final fav = widget.favori;
+    final imageUrl = fav.imageUrl ?? '';
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -539,18 +451,17 @@ class _FavoriteProductCardState extends State<_FavoriteProductCard> {
                   topRight: Radius.circular(16),
                 ),
                 child: CustomImageWidget(
-                  imageUrl: widget.product['imageUrl'] as String,
+                  imageUrl: imageUrl,
                   width: double.infinity,
                   height: 140,
                   fit: BoxFit.cover,
-                  semanticLabel: widget.product['semanticLabel'] as String,
                 ),
               ),
               Positioned(
                 top: 8,
                 right: 8,
                 child: GestureDetector(
-                  onTap: () => setState(() => _isFavorite = !_isFavorite),
+                  onTap: widget.onToggle,
                   child: Container(
                     width: 32,
                     height: 32,
@@ -558,12 +469,10 @@ class _FavoriteProductCardState extends State<_FavoriteProductCard> {
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    child: Center(
+                    child: const Center(
                       child: Icon(
-                        _isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: _isFavorite
-                            ? AppTheme.error
-                            : const Color(0xFF999999),
+                        Icons.favorite,
+                        color: AppTheme.error,
                         size: 18,
                       ),
                     ),
@@ -578,7 +487,7 @@ class _FavoriteProductCardState extends State<_FavoriteProductCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.product['name'] as String,
+                  fav.nomProduit ?? 'Produit',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -590,48 +499,29 @@ class _FavoriteProductCardState extends State<_FavoriteProductCard> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_formatPrice(widget.product['price'] as int)} Ar',
+                  '${fav.prixProduit != null ? _formatPrice(fav.prixProduit!.toInt()) : '---'} Ar',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.primary,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(Icons.star, color: Color(0xFFF5A623), size: 12),
-                    const SizedBox(width: 2),
-                    Text(
-                      '${widget.product['rating']} (${widget.product['reviews']})',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFF666666),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.storefront_outlined,
-                      color: AppTheme.primary,
-                      size: 12,
-                    ),
-                    const SizedBox(width: 3),
-                    Expanded(
-                      child: Text(
-                        widget.product['vendor'] as String,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: Color(0xFF666666),
+                if (fav.nomVendeur != null) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(Icons.storefront_outlined, color: AppTheme.primary, size: 12),
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Text(
+                          fav.nomVendeur!,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 10, color: Color(0xFF666666)),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
