@@ -20,6 +20,9 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _nomBoutiqueController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  String _selectedRole = 'CLIENT';
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
 
@@ -52,6 +55,8 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _nomBoutiqueController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
@@ -69,12 +74,18 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
       );
       return;
     }
+
+    final isVendeur = _selectedRole == 'VENDEUR';
+
     context.read<AuthBloc>().add(
       SignupEvent(
         email: _emailController.text.trim(),
         password: _passwordController.text,
         nom: _nomController.text.trim(),
         prenom: _prenomController.text.trim(),
+        role: _selectedRole,
+        nomBoutique: isVendeur ? _nomBoutiqueController.text.trim() : null,
+        description: isVendeur ? _descriptionController.text.trim() : null,
       ),
     );
   }
@@ -118,11 +129,14 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                         children: [
                           const SizedBox(height: 8),
                           Center(
-                            child: CustomImageWidget(
-                              imageUrl: 'assets/logos/logo.png',
-                              height: 70,
-                              width: 70,
-                              fit: BoxFit.contain,
+                            child: GestureDetector(
+                              onTap: () => context.go(AppRoutes.homeScreen),
+                              child: CustomImageWidget(
+                                imageUrl: 'assets/logos/logo.png',
+                                height: 70,
+                                width: 70,
+                                fit: BoxFit.contain,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -133,17 +147,72 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Rejoignez MarketplaceMada et découvrez\nl\'artisanat malgache.',
+                            'Rejoignez MarketplaceMada et découvrez\\nl\'artisanat malgache.',
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 14, color: Colors.grey.shade600, height: 1.4),
                           ),
                           const SizedBox(height: 24),
+
+                          // === SÉLECTEUR DE RÔLE ===
+                          _buildRoleSelector(),
+                          const SizedBox(height: 20),
+
                           _buildField(label: 'Nom', controller: _nomController, icon: Icons.badge_outlined),
                           const SizedBox(height: 12),
                           _buildField(label: 'Prénom', controller: _prenomController, icon: Icons.badge_outlined),
                           const SizedBox(height: 12),
                           _buildField(label: 'Email', controller: _emailController, icon: Icons.mail_outline_rounded, keyboardType: TextInputType.emailAddress),
                           const SizedBox(height: 12),
+
+                          // === CHAMPS VENDEUR CONDITIONNELS ===
+                          if (_selectedRole == 'VENDEUR') ...[
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF8E1),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFFFE082)),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.store, color: Color(0xFFF5A623), size: 20),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Informations de votre boutique',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: const Color(0xFF795548),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _buildField(
+                              label: 'Nom de la boutique *',
+                              controller: _nomBoutiqueController,
+                              icon: Icons.storefront_outlined,
+                              validator: (v) {
+                                if (_selectedRole == 'VENDEUR' && (v == null || v.trim().isEmpty)) {
+                                  return 'Le nom de la boutique est requis';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            _buildField(
+                              label: 'Description de la boutique',
+                              controller: _descriptionController,
+                              icon: Icons.description_outlined,
+                              maxLines: 3,
+                              validator: null,
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+
                           _buildPasswordField(label: 'Mot de passe', controller: _passwordController, obscure: _obscurePassword, onToggle: () => setState(() => _obscurePassword = !_obscurePassword)),
                           const SizedBox(height: 12),
                           _buildPasswordField(label: 'Confirmer le mot de passe', controller: _confirmPasswordController, obscure: _obscureConfirm, onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm)),
@@ -158,7 +227,12 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                               ),
                               child: isLoading
                                   ? const CircularProgressIndicator(color: Colors.white)
-                                  : const Text("S'inscrire", style: TextStyle(fontSize: 16, color: Colors.white)),
+                                  : Text(
+                                      _selectedRole == 'VENDEUR'
+                                          ? "S'inscrire en tant que vendeur"
+                                          : "S'inscrire",
+                                      style: const TextStyle(fontSize: 16, color: Colors.white),
+                                    ),
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -186,15 +260,102 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
     );
   }
 
+  Widget _buildRoleSelector() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F5F5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _selectedRole = 'CLIENT'),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  color: _selectedRole == 'CLIENT' ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: _selectedRole == 'CLIENT'
+                      ? [BoxShadow(color: Colors.black.withAlpha(15), blurRadius: 8, offset: const Offset(0, 2))]
+                      : [],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.person_outline,
+                      size: 20,
+                      color: _selectedRole == 'CLIENT' ? AppTheme.primary : const Color(0xFF888888),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Client',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: _selectedRole == 'CLIENT' ? FontWeight.w800 : FontWeight.w600,
+                        color: _selectedRole == 'CLIENT' ? AppTheme.primary : const Color(0xFF888888),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _selectedRole = 'VENDEUR'),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  color: _selectedRole == 'VENDEUR' ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: _selectedRole == 'VENDEUR'
+                      ? [BoxShadow(color: Colors.black.withAlpha(15), blurRadius: 8, offset: const Offset(0, 2))]
+                      : [],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.storefront_outlined,
+                      size: 20,
+                      color: _selectedRole == 'VENDEUR' ? const Color(0xFFF5A623) : const Color(0xFF888888),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Vendeur',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: _selectedRole == 'VENDEUR' ? FontWeight.w800 : FontWeight.w600,
+                        color: _selectedRole == 'VENDEUR' ? const Color(0xFFF5A623) : const Color(0xFF888888),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildField({
     required String label,
     required TextEditingController controller,
     required IconData icon,
     TextInputType keyboardType = TextInputType.text,
+    int maxLines = 1,
+    String? Function(String?)? validator,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      maxLines: maxLines,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, color: Colors.grey.shade400, size: 20),
@@ -203,7 +364,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
-      validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+      validator: validator ?? ((v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null),
     );
   }
 

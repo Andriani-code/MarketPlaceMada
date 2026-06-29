@@ -26,11 +26,18 @@ class AuthRemoteDataSource {
     required String password,
     required String nom,
     required String prenom,
+    String role = 'CLIENT',
+    String? nomBoutique,
+    String? description,
   }) async {
     final response = await _client.auth.signUp(
       email: email,
       password: password,
-      data: {'nom': nom, 'prenom': prenom, 'role': 'CLIENT'},
+      data: {
+        'nom': nom,
+        'prenom': prenom,
+        'role': role,
+      },
     );
     final user = response.user;
     if (user == null) throw Exception("Échec de l'inscription");
@@ -40,16 +47,25 @@ class AuthRemoteDataSource {
       'id': user.id,
       'nom': nom,
       'prenom': prenom,
-      'role': 'CLIENT',
+      'role': role,
       'est_actif': true,
     });
+
+    // Si c'est un vendeur, créer aussi son entrée dans la table vendeurs
+    if (role == 'VENDEUR') {
+      await _client.from('vendeurs').insert({
+        'id': user.id,
+        'nom_boutique': nomBoutique ?? 'Boutique de $prenom $nom',
+        if (description != null) 'description': description,
+      });
+    }
 
     return UserModel(
       id: user.id,
       email: email,
       nom: nom,
       prenom: prenom,
-      role: 'CLIENT',
+      role: role,
     );
   }
 

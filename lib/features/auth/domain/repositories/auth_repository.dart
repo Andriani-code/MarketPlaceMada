@@ -7,6 +7,9 @@ abstract class AuthRepository {
     required String password,
     required String nom,
     required String prenom,
+    String role = 'CLIENT',
+    String? nomBoutique,
+    String? description,
   });
   Future<void> logout();
   Future<UserEntity?> getCurrentUser();
