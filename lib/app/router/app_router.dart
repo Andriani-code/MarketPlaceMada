@@ -2,11 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/features/cart/presentation/pages/cart_screen.dart';
 import 'package:marketplacemada/features/home/presentation/pages/home_screen.dart';
 import 'package:marketplacemada/features/profile/presentation/pages/profile_screen.dart';
-import 'package:marketplacemada/features/favorites/presentation/pages/favorites_screen.dart';
+import 'package:marketplacemada/features/favoris/presentation/pages/favorites_screen.dart';
 import 'package:marketplacemada/features/categories/presentation/pages/categories_screen.dart';
 import 'package:marketplacemada/features/category_detail/presentation/pages/category_detail_screen.dart';
 import 'package:marketplacemada/features/notifications/presentation/pages/notifications_screen.dart';
 
+import 'package:marketplacemada/features/produits/presentation/pages/product_detail_page.dart';
+import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 import 'package:marketplacemada/features/auth/presentation/pages/login_page.dart';
 import 'package:marketplacemada/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:marketplacemada/features/profile/presentation/pages/personal_info_screen.dart';
@@ -40,6 +42,7 @@ class AppRoutes {
   static const String orderDetailScreen = '/order-detail-screen';
   static const String checkoutScreen = '/checkout-screen';
   static const String searchScreen = '/search-screen';
+  static const String productDetailPage = '/product-detail-page';
   static const String paiementFlow = '/paiement-flow';
   static const String artisanVerification = '/artisan-verification';
   static const String vendeurValidation = '/vendeur-validation';
@@ -109,6 +112,12 @@ class AppRoutes {
       ),
       GoRoute(path: checkoutScreen, builder: (context, state) => const CheckoutScreen()),
       GoRoute(path: searchScreen, builder: (context, state) => const SearchScreen()),
+      GoRoute(
+        path: productDetailPage,
+        builder: (context, state) => ProductDetailPage(
+          product: state.extra as ProduitEntity,
+        ),
+      ),
       GoRoute(
         path: paiementFlow,
         builder: (context, state) {
