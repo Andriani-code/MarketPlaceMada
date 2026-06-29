@@ -482,6 +482,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                                       idClient: authState.user.id,
                                       idProduit: product.idProduit,
                                     ));
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Connectez-vous pour ajouter au panier'),
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                    context.push(AppRoutes.loginScreen);
                                   }
                                 },
                                 child: Container(

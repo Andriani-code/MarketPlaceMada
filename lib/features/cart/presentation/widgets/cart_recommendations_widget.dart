@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 import 'package:marketplacemada/features/produits/presentation/bloc/produit_bloc.dart';
 import 'package:marketplacemada/features/produits/presentation/bloc/produit_event.dart';
@@ -189,6 +191,14 @@ class _CartRecommendationsWidgetState extends State<CartRecommendationsWidget> {
                                               idClient: authState.user.id,
                                               idProduit: produit.idProduit,
                                             ));
+                                          } else {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(
+                                                content: Text('Connectez-vous pour ajouter au panier'),
+                                                duration: Duration(seconds: 2),
+                                              ),
+                                            );
+                                            context.push(AppRoutes.loginScreen);
                                           }
                                         },
                                         child: Container(

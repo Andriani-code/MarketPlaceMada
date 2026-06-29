@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
@@ -158,6 +160,14 @@ class _ProductCard extends StatelessWidget {
         idClient: authState.user.id,
         idProduit: product.idProduit,
       ));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Connectez-vous pour ajouter au panier'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      context.push(AppRoutes.loginScreen);
     }
   }
 
