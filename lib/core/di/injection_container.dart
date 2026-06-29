@@ -9,12 +9,25 @@ import 'package:marketplacemada/features/auth/domain/usecases/logout_usecase.dar
 import 'package:marketplacemada/features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 
+// Favoris
+import 'package:marketplacemada/features/favoris/data/datasources/favori_remote_datasource.dart';
+import 'package:marketplacemada/features/favoris/data/repositories/favori_repository_impl.dart';
+import 'package:marketplacemada/features/favoris/domain/repositories/favori_repository.dart';
+import 'package:marketplacemada/features/favoris/domain/usecases/get_favoris_usecase.dart';
+import 'package:marketplacemada/features/favoris/domain/usecases/toggle_favori_usecase.dart';
+import 'package:marketplacemada/features/favoris/domain/usecases/check_favori_usecase.dart';
+import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
   // Supabase client
   final supabaseClient = supabase.Supabase.instance.client;
   sl.registerLazySingleton<supabase.SupabaseClient>(() => supabaseClient);
+
+  // ==========================================
+  // Auth
+  // ==========================================
 
   // Data sources
   sl.registerLazySingleton<AuthRemoteDataSource>(
@@ -39,6 +52,34 @@ Future<void> initDependencies() async {
       signupUseCase: sl(),
       logoutUseCase: sl(),
       getCurrentUserUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
+  // Favoris
+  // ==========================================
+
+  // Data sources
+  sl.registerLazySingleton<FavoriRemoteDataSource>(
+    () => FavoriRemoteDataSource(sl()),
+  );
+
+  // Repository implementations
+  sl.registerLazySingleton<FavoriRepository>(
+    () => FavoriRepositoryImpl(sl()),
+  );
+
+  // Use cases
+  sl.registerLazySingleton(() => GetFavorisUseCase(sl()));
+  sl.registerLazySingleton(() => ToggleFavoriUseCase(sl()));
+  sl.registerLazySingleton(() => CheckFavoriUseCase(sl()));
+
+  // Blocs
+  sl.registerFactory(
+    () => FavoriBloc(
+      getFavorisUseCase: sl(),
+      toggleFavoriUseCase: sl(),
+      checkFavoriUseCase: sl(),
     ),
   );
 }

@@ -8,6 +8,7 @@ import 'package:marketplacemada/shared/widgets/custom_error_widget.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/core/di/injection_container.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +48,7 @@ class MyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>(create: (_) => sl<AuthBloc>()),
+        BlocProvider<FavoriBloc>(create: (_) => sl<FavoriBloc>()),
       ],
       child: Sizer(
         builder: (context, orientation, screenType) {
