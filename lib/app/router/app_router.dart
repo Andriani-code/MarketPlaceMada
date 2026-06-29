@@ -33,7 +33,12 @@ class AppRoutes {
       GoRoute(path: profileScreen, builder: (context, state) => const ProfileScreen()),
       GoRoute(path: favoritesScreen, builder: (context, state) => const FavoritesScreen()),
       GoRoute(path: categoriesScreen, builder: (context, state) => const CategoriesScreen()),
-      GoRoute(path: categoryDetailScreen, builder: (context, state) => const CategoryDetailScreen()),
+      GoRoute(
+        path: categoryDetailScreen,
+        builder: (context, state) => CategoryDetailScreen(
+          categoryData: state.extra as Map<String, dynamic>?,
+        ),
+      ),
       GoRoute(path: notificationsScreen, builder: (context, state) => const NotificationsScreen()),
     ],
   );

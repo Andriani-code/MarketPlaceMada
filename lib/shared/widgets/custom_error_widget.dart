@@ -55,12 +55,7 @@ class CustomErrorWidget extends StatelessWidget {
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
                   onPressed: () {
-                    bool canBeBack = Navigator.canPop(context);
-                    if (canBeBack) {
-                      Navigator.of(context).pop();
-                    } else {
-                      context.push(AppRoutes.homeScreen);
-                    }
+                    context.push(AppRoutes.homeScreen);
                   },
                   icon: const Icon(
                     Icons.arrow_back,

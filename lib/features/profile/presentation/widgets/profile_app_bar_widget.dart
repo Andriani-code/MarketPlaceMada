@@ -1,5 +1,7 @@
 
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:go_router/go_router.dart';
+import 'package:marketplacemada/app/router/app_router.dart';
 
 class ProfileAppBarWidget extends StatelessWidget {
   final String userName;
@@ -55,7 +57,7 @@ class ProfileAppBarWidget extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               InkWell(
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.notificationsScreen),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding: const EdgeInsets.all(4),

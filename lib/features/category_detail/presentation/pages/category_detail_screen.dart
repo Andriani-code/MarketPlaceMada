@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 
 class CategoryDetailScreen extends StatefulWidget {
-  const CategoryDetailScreen({super.key});
+  final Map<String, dynamic>? categoryData;
+
+  const CategoryDetailScreen({super.key, this.categoryData});
 
   @override
   State<CategoryDetailScreen> createState() => _CategoryDetailScreenState();
@@ -215,8 +217,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final args =
-        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    final args = widget.categoryData;
     final categoryName = args?['label'] as String? ?? 'Artisanat';
     final categoryIcon = args?['iconName'] as String? ?? 'shopping_bag';
     final categoryColor = args?['color'] as int? ?? 0xFF2A5F2A;
@@ -263,11 +264,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         currentIndex: 1,
         onTap: (index) {
           if (index == 0) {
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              AppRoutes.homeScreen,
-              (_) => false,
-            );
+            context.go(AppRoutes.homeScreen);
           } else if (index == 1) {
             context.push(AppRoutes.categoriesScreen);
           } else if (index == 2) {

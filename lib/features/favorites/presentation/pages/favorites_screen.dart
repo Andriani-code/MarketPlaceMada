@@ -140,11 +140,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
 
   void _onNavTap(int index) {
     if (index == 0) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.homeScreen,
-        (_) => false,
-      );
+      context.go(AppRoutes.homeScreen);
     } else if (index == 1) {
       context.push(AppRoutes.categoriesScreen);
     } else if (index == 3) {

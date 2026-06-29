@@ -112,11 +112,7 @@ class _CartScreenState extends State<CartScreen> {
 
   void _onNavTap(int index) {
     if (index == 0) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.homeScreen,
-        (r) => false,
-      );
+      context.go(AppRoutes.homeScreen);
     } else if (index == 4) {
       context.push(AppRoutes.profileScreen);
     }

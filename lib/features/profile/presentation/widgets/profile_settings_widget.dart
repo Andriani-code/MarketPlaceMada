@@ -57,7 +57,7 @@ class ProfileSettingsWidget extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: route != null
-                        ? () => context.push(AppRoutes.profileScreen)
+                        ? () => context.push(route)
                         : null,
                     borderRadius: BorderRadius.circular(16),
                     child: Padding(

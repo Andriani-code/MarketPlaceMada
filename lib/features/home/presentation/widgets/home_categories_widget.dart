@@ -92,10 +92,9 @@ class _HomeCategoriesWidgetState extends State<HomeCategoriesWidget> {
               return GestureDetector(
                 onTap: () {
                   setState(() => _selectedIndex = index);
-                  Navigator.pushNamed(
-                    context,
+                  context.push(
                     AppRoutes.categoryDetailScreen,
-                    arguments: cat,
+                    extra: cat,
                   );
                 },
                 child: AnimatedContainer(

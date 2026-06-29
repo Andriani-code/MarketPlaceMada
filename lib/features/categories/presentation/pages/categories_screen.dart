@@ -168,11 +168,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   void _onNavTap(int index) {
     if (index == 0) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.homeScreen,
-        (_) => false,
-      );
+      context.go(AppRoutes.homeScreen);
     } else if (index == 2) {
       context.push(AppRoutes.favoritesScreen);
     } else if (index == 3) {
@@ -183,10 +179,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   void _openCategory(Map<String, dynamic> category) {
-    Navigator.pushNamed(
-      context,
+    context.push(
       AppRoutes.categoryDetailScreen,
-      arguments: category,
+      extra: category,
     );
   }
 
@@ -238,11 +233,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               color: Color(0xFF1A1A1A),
               size: 22,
             ),
-            onPressed: () => Navigator.pushNamedAndRemoveUntil(
-              context,
-              AppRoutes.homeScreen,
-              (_) => false,
-            ),
+            onPressed: () => context.go(AppRoutes.homeScreen),
           ),
           const Expanded(
             child: Text(

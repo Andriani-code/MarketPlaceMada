@@ -194,8 +194,8 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
           child: ScaleTransition(
             scale: _logoScale,
             child: Center(
-              child: Image.asset(
-                'assets/images/img_app_logo.svg',
+              child: CustomImageWidget(
+                imageUrl: 'assets/logos/logo.png',
                 height: 72,
                 width: 72,
                 fit: BoxFit.contain,

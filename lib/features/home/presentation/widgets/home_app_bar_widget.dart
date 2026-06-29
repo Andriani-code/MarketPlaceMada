@@ -217,19 +217,15 @@ class _AppDrawer extends StatelessWidget {
                   iconName: 'home',
                   label: 'Accueil',
                   onTap: () {
-                    context.pop();
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      AppRoutes.homeScreen,
-                      (_) => false,
-                    );
+                    Navigator.of(context).pop();
+                    context.go(AppRoutes.homeScreen);
                   },
                 ),
                 _DrawerItem(
                   iconName: 'grid_view',
                   label: 'Catégories',
                   onTap: () {
-                    context.pop();
+                    Navigator.of(context).pop();
                     context.push(AppRoutes.categoriesScreen);
                   },
                 ),
@@ -237,7 +233,7 @@ class _AppDrawer extends StatelessWidget {
                   iconName: 'favorite_border',
                   label: 'Mes Favoris',
                   onTap: () {
-                    context.pop();
+                    Navigator.of(context).pop();
                     context.push(AppRoutes.favoritesScreen);
                   },
                 ),
@@ -245,7 +241,7 @@ class _AppDrawer extends StatelessWidget {
                   iconName: 'shopping_cart_outlined',
                   label: 'Mon Panier',
                   onTap: () {
-                    context.pop();
+                    Navigator.of(context).pop();
                     context.push(AppRoutes.cartScreen);
                   },
                 ),
@@ -254,7 +250,7 @@ class _AppDrawer extends StatelessWidget {
                   label: 'Notifications',
                   badge: 3,
                   onTap: () {
-                    context.pop();
+                    Navigator.of(context).pop();
                     context.push(AppRoutes.notificationsScreen);
                   },
                 ),
@@ -268,7 +264,7 @@ class _AppDrawer extends StatelessWidget {
                   iconName: 'person_outlined',
                   label: 'Mon Profil',
                   onTap: () {
-                    context.pop();
+                    Navigator.of(context).pop();
                     context.push(AppRoutes.profileScreen);
                   },
                 ),
@@ -358,7 +354,6 @@ class _BagLogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final greenPaint = Paint()..color = AppTheme.primary;
     final orangePaint = Paint()..color = AppTheme.accent;
-    final whitePaint = Paint()..color = Colors.white;
 
     // Left half of bag (green)
     final leftPath = Path()

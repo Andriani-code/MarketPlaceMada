@@ -29,11 +29,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _onNavTap(int index) {
     if (index == 0) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.homeScreen,
-        (r) => false,
-      );
+      context.go(AppRoutes.homeScreen);
     } else if (index == 3) {
       context.push(AppRoutes.cartScreen);
     }
@@ -63,11 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                AppRoutes.homeScreen,
-                (r) => false,
-              );
+              context.go(AppRoutes.homeScreen);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.error,
