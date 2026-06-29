@@ -179,7 +179,10 @@ class _ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageUrl = product.imageUrl ?? '';
     return GestureDetector(
-      onTap: onTap,
+      onTap: () => context.push(
+        AppRoutes.productDetailPage,
+        extra: product,
+      ),
       child: Container(
         width: 150,
         margin: const EdgeInsets.only(right: 12),

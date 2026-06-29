@@ -9,6 +9,7 @@ import 'package:marketplacemada/features/favoris/domain/entities/favori_vendeur_
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_state.dart';
+import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -428,19 +429,31 @@ class _FavoriteProductCardState extends State<_FavoriteProductCard> {
   Widget build(BuildContext context) {
     final fav = widget.favori;
     final imageUrl = fav.imageUrl ?? '';
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(12),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    return GestureDetector(
+      onTap: () => context.push(
+        AppRoutes.productDetailPage,
+        extra: ProduitEntity(
+          idProduit: fav.idProduit,
+          nom: fav.nomProduit ?? 'Produit',
+          prix: fav.prixProduit ?? 0,
+          stock: 0, // Not available in FavoriEntity, will be loaded in detail page if needed (though current detail page uses provided entity)
+          imageUrl: imageUrl,
+          nomVendeur: fav.nomVendeur,
+        ),
       ),
-      child: Column(
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withAlpha(12),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Stack(
@@ -527,7 +540,7 @@ class _FavoriteProductCardState extends State<_FavoriteProductCard> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   String _formatPrice(int price) {
