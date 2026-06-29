@@ -237,7 +237,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                     children: [
                       Text("Vous n'avez pas de compte ? ", style: GoogleFonts.dmSans(fontSize: 14, color: Colors.grey.shade600)),
                       GestureDetector(
-                        onTap: () => context.pushNamed(AppRoutes.signUpScreen),
+                        onTap: () => context.push(AppRoutes.signUpScreen),
                         child: Text("S'inscrire", style: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.primary)),
                       ),
                     ],

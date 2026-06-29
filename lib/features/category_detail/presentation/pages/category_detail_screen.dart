@@ -268,14 +268,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               AppRoutes.homeScreen,
               (_) => false,
             );
-          } else if (index == 1)
-            context.pushNamed(AppRoutes.homeScreen);
-          else if (index == 2)
-            context.pushNamed(AppRoutes.homeScreen);
-          else if (index == 3)
-            context.pushNamed(AppRoutes.homeScreen);
-          else if (index == 4)
-            context.pushNamed(AppRoutes.homeScreen);
+          } else if (index == 1) {
+            context.push(AppRoutes.categoriesScreen);
+          } else if (index == 2) {
+            context.push(AppRoutes.favoritesScreen);
+          } else if (index == 3) {
+            context.push(AppRoutes.cartScreen);
+          } else if (index == 4) {
+            context.push(AppRoutes.profileScreen);
+          }
         },
         cartCount: _cartCount,
       ),
@@ -319,7 +320,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   color: Color(0xFF1A1A1A),
                   size: 24,
                 ),
-                onPressed: () => context.pushNamed(AppRoutes.homeScreen),
+                onPressed: () => context.push(AppRoutes.cartScreen),
               ),
               Positioned(
                 top: 4,

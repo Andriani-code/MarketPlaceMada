@@ -118,7 +118,7 @@ class _CartScreenState extends State<CartScreen> {
         (r) => false,
       );
     } else if (index == 4) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.profileScreen);
     }
   }
 

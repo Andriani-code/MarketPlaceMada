@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:marketplacemada/core/app_export.dart';
 
 class SocialLoginButton extends StatelessWidget {

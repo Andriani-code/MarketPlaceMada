@@ -22,13 +22,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onNavTap(int index) {
     if (index == 1) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.categoriesScreen);
     } else if (index == 2) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.favoritesScreen);
     } else if (index == 3) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.cartScreen);
     } else if (index == 4) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.profileScreen);
     } else {
       setState(() => _currentNavIndex = index);
     }

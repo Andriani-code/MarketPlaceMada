@@ -66,7 +66,7 @@ class _HomeCategoriesWidgetState extends State<HomeCategoriesWidget> {
                 ),
               ),
               GestureDetector(
-                onTap: () => context.pushNamed(AppRoutes.homeScreen),
+                onTap: () => context.push(AppRoutes.categoriesScreen),
                 child: const Text(
                   'Voir tout',
                   style: TextStyle(

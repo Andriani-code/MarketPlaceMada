@@ -17,7 +17,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // TODO: Replace with Riverpod/Bloc for production
+  // TODO: Replace with Bloc for production
 
   final Map<String, dynamic> _userMap = {
     'name': 'Rakoto Andrianina',
@@ -35,7 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         (r) => false,
       );
     } else if (index == 3) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.cartScreen);
     }
   }
 

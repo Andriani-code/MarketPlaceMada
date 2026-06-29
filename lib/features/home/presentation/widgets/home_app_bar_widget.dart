@@ -31,7 +31,7 @@ class HomeAppBarWidget extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               InkWell(
-                onTap: () => context.pushNamed(AppRoutes.homeScreen),
+                onTap: () => context.push(AppRoutes.notificationsScreen),
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
                   padding: const EdgeInsets.all(4),
@@ -230,7 +230,7 @@ class _AppDrawer extends StatelessWidget {
                   label: 'Catégories',
                   onTap: () {
                     context.pop();
-                    context.pushNamed(AppRoutes.homeScreen);
+                    context.push(AppRoutes.categoriesScreen);
                   },
                 ),
                 _DrawerItem(
@@ -238,7 +238,7 @@ class _AppDrawer extends StatelessWidget {
                   label: 'Mes Favoris',
                   onTap: () {
                     context.pop();
-                    context.pushNamed(AppRoutes.homeScreen);
+                    context.push(AppRoutes.favoritesScreen);
                   },
                 ),
                 _DrawerItem(
@@ -246,7 +246,7 @@ class _AppDrawer extends StatelessWidget {
                   label: 'Mon Panier',
                   onTap: () {
                     context.pop();
-                    context.pushNamed(AppRoutes.homeScreen);
+                    context.push(AppRoutes.cartScreen);
                   },
                 ),
                 _DrawerItem(
@@ -255,7 +255,7 @@ class _AppDrawer extends StatelessWidget {
                   badge: 3,
                   onTap: () {
                     context.pop();
-                    context.pushNamed(AppRoutes.homeScreen);
+                    context.push(AppRoutes.notificationsScreen);
                   },
                 ),
                 const Divider(
@@ -269,7 +269,7 @@ class _AppDrawer extends StatelessWidget {
                   label: 'Mon Profil',
                   onTap: () {
                     context.pop();
-                    context.pushNamed(AppRoutes.homeScreen);
+                    context.push(AppRoutes.profileScreen);
                   },
                 ),
                 _DrawerItem(

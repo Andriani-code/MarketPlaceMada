@@ -59,7 +59,7 @@ class CustomErrorWidget extends StatelessWidget {
                     if (canBeBack) {
                       Navigator.of(context).pop();
                     } else {
-                      context.pushNamed(AppRoutes.homeScreen);
+                      context.push(AppRoutes.homeScreen);
                     }
                   },
                   icon: const Icon(

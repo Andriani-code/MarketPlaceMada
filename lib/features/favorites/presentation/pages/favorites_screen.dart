@@ -146,11 +146,11 @@ class _FavoritesScreenState extends State<FavoritesScreen>
         (_) => false,
       );
     } else if (index == 1) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.categoriesScreen);
     } else if (index == 3) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.cartScreen);
     } else if (index == 4) {
-      context.pushNamed(AppRoutes.homeScreen);
+      context.push(AppRoutes.profileScreen);
     }
   }
 
@@ -264,7 +264,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
                   color: Color(0xFF1A1A1A),
                   size: 24,
                 ),
-                onPressed: () => context.pushNamed(AppRoutes.homeScreen),
+                onPressed: () => context.push(AppRoutes.cartScreen),
               ),
               Positioned(
                 top: 4,
