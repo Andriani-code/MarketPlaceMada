@@ -8,10 +8,12 @@ import 'package:marketplacemada/shared/widgets/custom_error_widget.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/core/di/injection_container.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -81,12 +83,29 @@ class MyApp extends StatelessWidget {
 }
 
 /// Écoute les changements d'état d'authentification pour :
-/// - Recharger les favoris quand l'utilisateur se connecte
-/// - Vider les favoris quand l'utilisateur se déconnecte
-class _AuthListener extends StatelessWidget {
+/// - Vérifier la session au démarrage de l'app
+/// - Recharger les favoris et le panier à la connexion
+/// - Vider les favoris et le panier à la déconnexion
+class _AuthListener extends StatefulWidget {
   final Widget child;
 
   const _AuthListener({required this.child});
+
+  @override
+  State<_AuthListener> createState() => _AuthListenerState();
+}
+
+class _AuthListenerState extends State<_AuthListener> {
+  @override
+  void initState() {
+    super.initState();
+    // Vérifier la session Supabase au démarrage (restauration auto)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<AuthBloc>().add(CheckAuthEvent());
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,13 +118,19 @@ class _AuthListener extends StatelessWidget {
       listener: (context, state) {
         if (state is AuthAuthenticated) {
           final idClient = state.user.id;
+          // Charger les favoris
           context.read<FavoriBloc>().add(LoadFavoris(idClient));
           context.read<FavoriBloc>().add(LoadFavorisVendeurs(idClient));
+          // Charger le panier
+          context.read<PanierBloc>().add(LoadPanier(idClient));
         } else if (state is AuthUnauthenticated) {
+          // Vider les favoris
           context.read<FavoriBloc>().add(ClearFavoris());
+          // Vider le panier
+          context.read<PanierBloc>().add(const ResetPanier());
         }
       },
-      child: child,
+      child: widget.child,
     );
   }
 }

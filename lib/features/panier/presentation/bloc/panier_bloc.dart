@@ -27,6 +27,7 @@ class PanierBloc extends Bloc<PanierEvent, PanierState> {
     on<RemoveFromPanier>(_onRemoveFromPanier);
     on<UpdateQuantite>(_onUpdateQuantite);
     on<ClearPanier>(_onClearPanier);
+    on<ResetPanier>(_onResetPanier);
   }
 
   Future<void> _reloadAndEmit(String idClient, Emitter<PanierState> emit) async {
@@ -104,5 +105,12 @@ class PanierBloc extends Bloc<PanierEvent, PanierState> {
     } catch (e) {
       emit(PanierError(mapErrorToMessage(e, 'Erreur lors du vidage du panier.')));
     }
+  }
+
+  Future<void> _onResetPanier(
+    ResetPanier event,
+    Emitter<PanierState> emit,
+  ) async {
+    emit(const PanierLoaded(panier: []));
   }
 }

@@ -67,3 +67,9 @@ class ClearPanier extends PanierEvent {
   @override
   List<Object?> get props => [idClient];
 }
+
+/// Réinitialise l'état local du panier sans appel API.
+/// Utilisé notamment à la déconnexion.
+class ResetPanier extends PanierEvent {
+  const ResetPanier();
+}
