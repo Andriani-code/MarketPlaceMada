@@ -14,7 +14,8 @@ class AdresseRemoteDataSource {
         .eq('id_client', idClient)
         .order('est_principale', ascending: false);
 
-    return (response as List).map((json) => AdresseModel.fromSupabase(json)).toList();
+    final data = response as List<dynamic>;
+    return data.map((json) => AdresseModel.fromSupabase(json as Map<String, dynamic>)).toList();
   }
 
   Future<void> addAdresse(AdresseModel adresse) async {
