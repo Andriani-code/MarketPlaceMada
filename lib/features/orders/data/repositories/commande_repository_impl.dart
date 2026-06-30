@@ -85,6 +85,27 @@ class CommandeRepositoryImpl implements CommandeRepository {
       idCommande,
       nouveauStatut,
     );
+
+    if (model.idArtisan != null) {
+      final labels = {
+        'EN_ATTENTE': 'mise en attente',
+        'CONFIRMEE': 'confirmée',
+        'EXPEDIEE': 'expédiée',
+        'LIVREE': 'livrée',
+        'ANNULEE': 'annulée',
+      };
+      final label = labels[nouveauStatut] ?? nouveauStatut;
+      await supabaseClient.from('notifications').insert({
+        'id_client': model.idArtisan,
+        'type': 'COMMANDE',
+        'titre': 'Commande $label',
+        'message': 'La commande #CMD-${model.idCommande.toString().padLeft(4, '0')} a été $label par le client.',
+        'reference_type': 'commande',
+        'reference_id': model.idCommande,
+        'lien_action': '/vendeur/commande-detail',
+      });
+    }
+
     return model.toEntity();
   }
 }
