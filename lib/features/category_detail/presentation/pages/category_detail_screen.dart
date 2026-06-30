@@ -414,7 +414,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                           child: CustomImageWidget(
                             imageUrl: imageUrl,
                             width: double.infinity,
-                            height: 140,
+                            height: 130,
                             fit: BoxFit.cover,
                           ),
                         ),

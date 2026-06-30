@@ -7,6 +7,7 @@ import 'package:marketplacemada/features/vendeur/presentation/bloc/vendeur_state
 import 'package:marketplacemada/features/vendeur/presentation/bloc/vendeur_event.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
+import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 
 class MesProduitsScreen extends StatefulWidget {
   const MesProduitsScreen({super.key});
@@ -29,6 +30,63 @@ class _MesProduitsScreenState extends State<MesProduitsScreen> {
     }
   }
 
+  void _showStockDialog(BuildContext context, ProduitEntity produit) {
+    final controller = TextEditingController(text: produit.stock.toString());
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Stock : ${produit.nom}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Modifier la quantité en stock'),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.remove),
+                  onPressed: () {
+                    final val = int.tryParse(controller.text) ?? 0;
+                    if (val > 0) controller.text = (val - 1).toString();
+                  },
+                ),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  onPressed: () {
+                    final val = int.tryParse(controller.text) ?? 0;
+                    controller.text = (val + 1).toString();
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          ElevatedButton(
+            onPressed: () {
+              final newStock = int.tryParse(controller.text) ?? produit.stock;
+              context.read<VendeurBloc>().add(UpdateStock(produit.idProduit, newStock));
+              Navigator.pop(ctx);
+            },
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      ),
+    );
+  }
+
   String _formatPrice(double price) {
     final p = price.toInt();
     if (p >= 1000) {
@@ -42,7 +100,12 @@ class _MesProduitsScreenState extends State<MesProduitsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<VendeurBloc, VendeurState>(
+      listenWhen: (prev, curr) => curr is VendeurActionSuccess,
+      listener: (context, state) {
+        _loadProduits();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: const Text('Mes Produits'),
         actions: [
@@ -105,6 +168,11 @@ class _MesProduitsScreenState extends State<MesProduitsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
+                            icon: const Icon(Icons.inventory_2_outlined, size: 20, color: Colors.green),
+                            tooltip: 'Gérer le stock',
+                            onPressed: () => _showStockDialog(context, produit),
+                          ),
+                          IconButton(
                             icon: const Icon(Icons.edit, size: 20),
                             onPressed: () {
                               context.push('${AppRoutes.vendeur}/produit-form', extra: produit);
@@ -158,6 +226,7 @@ class _MesProduitsScreenState extends State<MesProduitsScreen> {
           },
         ),
       ),
-    );
+    ),
+  );
   }
 }

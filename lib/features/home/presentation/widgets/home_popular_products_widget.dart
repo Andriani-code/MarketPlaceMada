@@ -210,7 +210,7 @@ class _ProductCard extends StatelessWidget {
                   child: CustomImageWidget(
                     imageUrl: imageUrl,
                     width: 150,
-                    height: 120,
+                    height: 116,
                     fit: BoxFit.cover,
                   ),
                 ),

@@ -74,4 +74,29 @@ class VendeurRemoteDataSource {
   Future<void> deleteImageProduits(int idProduit) async {
     await _client.from('images_produits').delete().eq('id_produit', idProduit);
   }
+
+  Future<Map<String, dynamic>?> getLivraisonCommande(int idCommande) async {
+    final response = await _client
+        .from('livraisons')
+        .select()
+        .eq('id_commande', idCommande)
+        .maybeSingle();
+    return response;
+  }
+
+  Future<void> updateStatutLivraison(int idLivraison, String nouveauStatut) async {
+    await _client
+        .from('livraisons')
+        .update({'statut_livraison': nouveauStatut, 'date_expedition': DateTime.now().toIso8601String()})
+        .eq('id_livraison', idLivraison);
+  }
+
+  Future<Map<String, dynamic>?> getClientById(String idClient) async {
+    final response = await _client
+        .from('utilisateurs')
+        .select('nom, prenom, telephone, adresse')
+        .eq('id', idClient)
+        .maybeSingle();
+    return response;
+  }
 }

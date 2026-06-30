@@ -4,6 +4,8 @@ import 'package:marketplacemada/features/produits/domain/entities/produit_entity
 import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
 import 'package:marketplacemada/features/vendeur/data/datasources/vendeur_remote_datasource.dart';
 import 'package:marketplacemada/features/vendeur/domain/entities/vente_stat_entity.dart';
+import 'package:marketplacemada/features/vendeur/domain/entities/livraison_entity.dart';
+import 'package:marketplacemada/features/vendeur/data/models/livraison_model.dart';
 import 'package:marketplacemada/features/vendeur/domain/repositories/vendeur_repository.dart';
 
 class VendeurRepositoryImpl implements VendeurRepository {
@@ -90,13 +92,20 @@ class VendeurRepositoryImpl implements VendeurRepository {
   }
 
   @override
-  Future<dynamic> getLivraisonCommande(int idCommande) async {
-    return null;
+  Future<LivraisonEntity?> getLivraisonCommande(int idCommande) async {
+    final data = await remoteDataSource.getLivraisonCommande(idCommande);
+    if (data == null) return null;
+    return LivraisonModel.fromSupabase(data);
   }
 
   @override
   Future<void> updateStatutLivraison(int idLivraison, String nouveauStatut) async {
-    // Not implemented yet
+    await remoteDataSource.updateStatutLivraison(idLivraison, nouveauStatut);
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getClientById(String idClient) async {
+    return await remoteDataSource.getClientById(idClient);
   }
 
   @override

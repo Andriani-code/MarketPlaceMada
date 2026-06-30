@@ -9,6 +9,10 @@ import '../../../panier/presentation/bloc/panier_bloc.dart';
 import '../../../panier/presentation/bloc/panier_event.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../favoris/presentation/bloc/favori_bloc.dart';
+import '../../../favoris/presentation/bloc/favori_event.dart';
+import '../../../favoris/presentation/bloc/favori_state.dart';
+import '../../../favoris/domain/entities/favori_entity.dart';
 import '../../../avis/presentation/bloc/avis_bloc.dart';
 import '../../../avis/presentation/bloc/avis_event.dart';
 import '../../../avis/presentation/bloc/avis_state.dart';
@@ -30,7 +34,6 @@ class ProductDetailPage extends StatefulWidget {
 class _ProductDetailPageState extends State<ProductDetailPage> {
   int _currentImageIndex = 0;
   int _quantity = 1;
-  bool _isFavorite = false;
   bool _isDescriptionExpanded = false;
   bool _addedToCart = false;
 
@@ -204,33 +207,52 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ),
                 ),
                 actions: [
-                  GestureDetector(
-                    onTap: () => setState(() => _isFavorite = !_isFavorite),
-                    child: Container(
-                      margin: const EdgeInsets.all(8),
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withAlpha(30),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
+                  BlocBuilder<FavoriBloc, FavoriState>(
+                    builder: (context, favState) {
+                      final isFav = favState is FavoriLoaded &&
+                          favState.favoris.any(
+                            (f) => f.idProduit == widget.product.idProduit,
+                          );
+                      return GestureDetector(
+                        onTap: () {
+                          final authState =
+                              context.read<AuthBloc>().state;
+                          if (authState is AuthAuthenticated) {
+                            context.read<FavoriBloc>().add(ToggleFavori(
+                                  idClient: authState.user.id,
+                                  idProduit: widget.product.idProduit,
+                                ));
+                          } else {
+                            context.push(AppRoutes.loginScreen);
+                          }
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.all(8),
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withAlpha(30),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: Icon(
-                        _isFavorite
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        color: _isFavorite
-                            ? Colors.red.shade400
-                            : Colors.grey.shade500,
-                        size: 20,
-                      ),
-                    ),
+                          child: Icon(
+                            isFav
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: isFav
+                                ? Colors.red.shade400
+                                : Colors.grey.shade500,
+                            size: 20,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   GestureDetector(
                     onTap: () {},

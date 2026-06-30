@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
 import 'package:marketplacemada/features/vendeur/domain/entities/vente_stat_entity.dart';
+import 'package:marketplacemada/features/vendeur/domain/entities/livraison_entity.dart';
 
 abstract class VendeurState extends Equatable {
   const VendeurState();
@@ -40,6 +41,21 @@ class CommandesLoaded extends VendeurState {
 
   @override
   List<Object?> get props => [commandes];
+}
+
+class DetailCommandeLoaded extends VendeurState {
+  final CommandeEntity commande;
+  final LivraisonEntity? livraison;
+  final Map<String, dynamic>? client;
+
+  const DetailCommandeLoaded({
+    required this.commande,
+    this.livraison,
+    this.client,
+  });
+
+  @override
+  List<Object?> get props => [commande, livraison, client];
 }
 
 class VendeurActionSuccess extends VendeurState {}

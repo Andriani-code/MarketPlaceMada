@@ -47,6 +47,9 @@ class VendeurBloc extends Bloc<VendeurEvent, VendeurState> {
     on<DeleteProduit>(_onDeleteProduit);
     on<GetCommandesVendeur>(_onGetCommandes);
     on<UpdateStatutCommande>(_onUpdateStatutCommande);
+    on<UpdateStock>(_onUpdateStock);
+    on<GetDetailCommande>(_onGetDetailCommande);
+    on<UpdateStatutLivraisonEvent>(_onUpdateStatutLivraison);
   }
 
   Future<void> _onGetDashboard(GetVendeurDashboard event, Emitter<VendeurState> emit) async {
@@ -117,6 +120,35 @@ class VendeurBloc extends Bloc<VendeurEvent, VendeurState> {
       emit(VendeurActionSuccess());
     } catch (e) {
       emit(VendeurError(mapErrorToMessage(e, "Erreur lors de la mise à jour du statut.")));
+    }
+  }
+
+  Future<void> _onUpdateStock(UpdateStock event, Emitter<VendeurState> emit) async {
+    try {
+      await updateStockUseCase(event.idProduit, event.nouveauStock);
+      emit(VendeurActionSuccess());
+    } catch (e) {
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors de la mise à jour du stock.")));
+    }
+  }
+
+  Future<void> _onGetDetailCommande(GetDetailCommande event, Emitter<VendeurState> emit) async {
+    emit(VendeurLoading());
+    try {
+      final commande = await getDetailCommandeUseCase(event.idCommande);
+      final livraison = await getLivraisonCommandeUseCase(event.idCommande);
+      emit(DetailCommandeLoaded(commande: commande, livraison: livraison));
+    } catch (e) {
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors du chargement du détail.")));
+    }
+  }
+
+  Future<void> _onUpdateStatutLivraison(UpdateStatutLivraisonEvent event, Emitter<VendeurState> emit) async {
+    try {
+      await updateStatutLivraisonUseCase(event.idLivraison, event.nouveauStatut);
+      emit(VendeurActionSuccess());
+    } catch (e) {
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors de la mise à jour de la livraison.")));
     }
   }
 }

@@ -66,3 +66,29 @@ class UpdateStatutCommande extends VendeurEvent {
   @override
   List<Object?> get props => [idCommande, nouveauStatut, idVendeur];
 }
+
+class UpdateStock extends VendeurEvent {
+  final int idProduit;
+  final int nouveauStock;
+  const UpdateStock(this.idProduit, this.nouveauStock);
+
+  @override
+  List<Object?> get props => [idProduit, nouveauStock];
+}
+
+class GetDetailCommande extends VendeurEvent {
+  final int idCommande;
+  const GetDetailCommande(this.idCommande);
+
+  @override
+  List<Object?> get props => [idCommande];
+}
+
+class UpdateStatutLivraisonEvent extends VendeurEvent {
+  final int idLivraison;
+  final String nouveauStatut;
+  const UpdateStatutLivraisonEvent(this.idLivraison, this.nouveauStatut);
+
+  @override
+  List<Object?> get props => [idLivraison, nouveauStatut];
+}
