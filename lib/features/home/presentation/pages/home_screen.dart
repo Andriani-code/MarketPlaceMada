@@ -8,6 +8,7 @@ import '../widgets/home_app_bar_widget.dart';
 import '../widgets/home_categories_widget.dart';
 import '../widgets/home_hero_banner_widget.dart';
 import '../widgets/home_popular_products_widget.dart';
+import '../widgets/home_all_products_widget.dart';
 import '../widgets/home_search_bar_widget.dart';
 import '../widgets/home_vendor_cta_widget.dart';
 
@@ -64,6 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         const HomeCategoriesWidget(),
                         const SizedBox(height: 20),
                         HomePopularProductsWidget(onProductTap: () {}),
+                        const SizedBox(height: 28),
+                        const HomeAllProductsWidget(),
                         const SizedBox(height: 20),
                         const Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16),

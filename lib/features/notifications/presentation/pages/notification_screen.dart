@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:marketplacemada/core/app_export.dart';
 import 'package:marketplacemada/features/notifications/presentation/bloc/notification_bloc.dart';
 import 'package:marketplacemada/features/notifications/presentation/bloc/notification_state.dart';
 import 'package:marketplacemada/features/notifications/presentation/bloc/notification_event.dart';
+import 'package:marketplacemada/features/notifications/domain/entities/notification_entity.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:marketplacemada/app/theme/app_theme.dart';
@@ -32,39 +34,82 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ),
       body: BlocBuilder<NotificationBloc, NotificationState>(
         builder: (context, state) {
-          if (state is NotificationLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state is NotificationError) {
-            return Center(child: Text(state.message));
-          }
           if (state is NotificationLoaded) {
             final notifications = state.notifications;
             if (notifications.isEmpty) {
-              return const Center(child: Text('Aucune notification.'));
+              return _buildEmptyState();
             }
             return ListView.builder(
               itemCount: notifications.length,
               itemBuilder: (context, index) {
                 final n = notifications[index];
-                return ListTile(
-                  title: Text(n.titre),
-                  subtitle: Text(n.message),
-                  trailing: n.estLue
-                      ? null
-                      : const Icon(Icons.circle, color: Colors.red, size: 10),
-                  onTap: () {
-                    if (!n.estLue) {
-                      context.read<NotificationBloc>().add(MarkNotificationAsRead(n.idNotification));
-                    }
-                  },
-                );
+                return _buildNotificationItem(n);
               },
             );
           }
-          return const Center(child: Text('Veuillez vous connecter.'));
+          if (state is NotificationError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline_rounded, size: 48, color: Colors.grey.shade400),
+                  const SizedBox(height: 12),
+                  Text(state.message, textAlign: TextAlign.center),
+                ],
+              ),
+            );
+          }
+          return _buildEmptyState();
         },
       ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CustomIconWidget(
+            iconName: 'notifications_none',
+            color: const Color(0xFFCCCCCC),
+            size: 64,
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Pas de notification',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF888888)),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Vous serez informé des nouvelles commandes\net mises à jour ici.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: Color(0xFFAAAAAA)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotificationItem(NotificationEntity n) {
+    return ListTile(
+      title: Text(n.titre, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Text(n.message, style: const TextStyle(fontSize: 12, color: Color(0xFF777777))),
+      ),
+      trailing: n.estLue
+          ? null
+          : Container(
+              width: 10,
+              height: 10,
+              decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle),
+            ),
+      onTap: () {
+        if (!n.estLue) {
+          context.read<NotificationBloc>().add(MarkNotificationAsRead(n.idNotification));
+        }
+      },
     );
   }
 }
