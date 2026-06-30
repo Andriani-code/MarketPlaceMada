@@ -23,6 +23,7 @@ import 'package:marketplacemada/features/paiement/presentation/bloc/paiement_blo
 import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.dart';
 
 import 'package:marketplacemada/features/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:marketplacemada/features/vendeur/presentation/bloc/vendeur_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -70,6 +71,7 @@ class MyApp extends StatelessWidget {
         BlocProvider<PaiementBloc>(create: (_) => sl<PaiementBloc>()),
         BlocProvider<AdresseBloc>(create: (_) => sl<AdresseBloc>()),
         BlocProvider<NotificationBloc>(create: (_) => sl<NotificationBloc>()),
+        BlocProvider<VendeurBloc>(create: (_) => sl<VendeurBloc>()),
       ],
       child: _AuthListener(
         child: Sizer(

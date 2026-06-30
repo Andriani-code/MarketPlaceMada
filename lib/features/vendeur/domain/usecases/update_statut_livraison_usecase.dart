@@ -1,4 +1,3 @@
-import 'package:marketplacemada/features/vendeur/domain/entities/livraison_entity.dart';
 import 'package:marketplacemada/features/vendeur/domain/repositories/vendeur_repository.dart';
 
 class UpdateStatutLivraisonUseCase {
@@ -6,19 +5,7 @@ class UpdateStatutLivraisonUseCase {
 
   UpdateStatutLivraisonUseCase(this.repository);
 
-  Future<LivraisonEntity> call({
-    required int idCommande,
-    required String statutLivraison,
-    String? numeroSuivi,
-    String? modeLivraison,
-    String? adresseLivraison,
-  }) async {
-    return await repository.updateStatutLivraison(
-      idCommande: idCommande,
-      statutLivraison: statutLivraison,
-      numeroSuivi: numeroSuivi,
-      modeLivraison: modeLivraison,
-      adresseLivraison: adresseLivraison,
-    );
+  Future<void> call(int idLivraison, String nouveauStatut) async {
+    return await repository.updateStatutLivraison(idLivraison, nouveauStatut);
   }
 }

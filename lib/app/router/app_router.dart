@@ -25,6 +25,13 @@ import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart'
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 
+// Vendeur Pages
+import 'package:marketplacemada/features/vendeur/presentation/pages/vendeur_dashboard_screen.dart';
+import 'package:marketplacemada/features/vendeur/presentation/pages/mes_produits_screen.dart';
+import 'package:marketplacemada/features/vendeur/presentation/pages/produit_form_screen.dart';
+import 'package:marketplacemada/features/vendeur/presentation/pages/commandes_vendeur_screen.dart';
+import 'package:marketplacemada/features/vendeur/presentation/pages/commande_vendeur_detail_screen.dart';
+
 class AppRoutes {
   static const String initial = '/';
   static const String homeScreen = '/home-screen';
@@ -46,6 +53,7 @@ class AppRoutes {
   static const String paiementFlow = '/paiement-flow';
   static const String artisanVerification = '/artisan-verification';
   static const String vendeurValidation = '/vendeur-validation';
+  static const String vendeur = '/vendeur';
 
   static final GoRouter router = GoRouter(
     initialLocation: initial,
@@ -68,6 +76,11 @@ class AppRoutes {
         AppRoutes.artisanVerification,
         AppRoutes.vendeurValidation,
         AppRoutes.paiementFlow,
+        AppRoutes.vendeur,
+        '/vendeur/mes-produits',
+        '/vendeur/produit-form',
+        '/vendeur/commandes',
+        '/vendeur/commande-detail',
       };
 
       if (protectedRoutes.contains(path) && !isAuth) {
@@ -138,6 +151,30 @@ class AppRoutes {
       GoRoute(
         path: vendeurValidation,
         builder: (context, state) => const VendeurValidationScreen(),
+      ),
+      GoRoute(
+        path: vendeur,
+        builder: (context, state) => const VendeurDashboardScreen(),
+      ),
+      GoRoute(
+        path: '$vendeur/mes-produits',
+        builder: (context, state) => const MesProduitsScreen(),
+      ),
+      GoRoute(
+        path: '$vendeur/produit-form',
+        builder: (context, state) => ProduitFormScreen(
+          product: state.extra as ProduitEntity?,
+        ),
+      ),
+      GoRoute(
+        path: '$vendeur/commandes',
+        builder: (context, state) => const CommandesVendeurScreen(),
+      ),
+      GoRoute(
+        path: '$vendeur/commande-detail',
+        builder: (context, state) => CommandeVendeurDetailScreen(
+          order: state.extra as CommandeEntity,
+        ),
       ),
     ],
   );

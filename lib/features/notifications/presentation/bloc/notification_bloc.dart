@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/features/notifications/domain/usecases/get_notifications_usecase.dart';
 import 'package:marketplacemada/features/notifications/domain/usecases/mark_as_read_usecase.dart';
 import 'package:marketplacemada/features/notifications/domain/usecases/get_unread_count_usecase.dart';
+import 'package:marketplacemada/features/notifications/domain/entities/notification_entity.dart';
 import 'package:marketplacemada/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:marketplacemada/features/notifications/presentation/bloc/notification_state.dart';
 

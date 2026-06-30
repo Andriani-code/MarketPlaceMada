@@ -45,13 +45,33 @@ class VendeurRepositoryImpl implements VendeurRepository {
   }
 
   @override
-  Future<List<CommandeEntity>> getCommandesRecues(String idVendeur) async {
+  Future<List<CommandeEntity>> getCommandesVendeur(String idVendeur) async {
     final models = await remoteDataSource.getCommandesRecues(idVendeur);
     return models.map((m) => m.toEntity()).toList();
   }
 
   @override
-  Future<void> updateCommandeStatut(int idCommande, String nouveauStatut) async {
+  Future<CommandeEntity> getDetailCommande(int idCommande) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> updateStatutCommande(int idCommande, String nouveauStatut) async {
     await remoteDataSource.updateCommandeStatut(idCommande, nouveauStatut);
+  }
+
+  @override
+  Future<dynamic> getLivraisonCommande(int idCommande) async {
+     throw UnimplementedError();
+  }
+
+  @override
+  Future<void> updateStatutLivraison(int idLivraison, String nouveauStatut) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<dynamic> getVentesStats(String idVendeur) async {
+    throw UnimplementedError();
   }
 }

@@ -6,7 +6,6 @@ import 'package:marketplacemada/features/vendeur/domain/usecases/delete_produit_
 import 'package:marketplacemada/features/vendeur/domain/usecases/update_stock_usecase.dart';
 import 'package:marketplacemada/features/vendeur/domain/usecases/get_commandes_vendeur_usecase.dart';
 import 'package:marketplacemada/features/vendeur/domain/usecases/get_detail_commande_usecase.dart';
-import 'package:marketplacemada/features/vendeur/domain/usecases/update_statut_commande_vendeur_usecase.dart';
 import 'package:marketplacemada/features/vendeur/domain/usecases/get_livraison_commande_usecase.dart';
 import 'package:marketplacemada/features/vendeur/domain/usecases/update_statut_livraison_usecase.dart';
 import 'package:marketplacemada/features/vendeur/domain/usecases/get_ventes_stats_usecase.dart';
@@ -40,183 +39,83 @@ class VendeurBloc extends Bloc<VendeurEvent, VendeurState> {
     required this.updateStatutLivraisonUseCase,
     required this.getVentesStatsUseCase,
   }) : super(VendeurInitial()) {
-    on<GetVendeurDashboard>(_onGetVendeurDashboard);
-    on<GetMesProduitsEvent>(_onGetMesProduits);
-    on<CreateProduitEvent>(_onCreateProduit);
-    on<UpdateProduitEvent>(_onUpdateProduit);
-    on<DeleteProduitEvent>(_onDeleteProduit);
-    on<UpdateStockEvent>(_onUpdateStock);
-    on<GetCommandesVendeurEvent>(_onGetCommandesVendeur);
-    on<GetDetailCommandeEvent>(_onGetDetailCommande);
-    on<UpdateStatutCommandeEvent>(_onUpdateStatutCommande);
-    on<GetLivraisonCommandeEvent>(_onGetLivraisonCommande);
-    on<UpdateStatutLivraisonEvent>(_onUpdateStatutLivraison);
+    on<GetVendeurDashboard>(_onGetDashboard);
+    on<LoadMesProduits>(_onLoadMesProduits);
+    on<CreateProduit>(_onCreateProduit);
+    on<UpdateProduit>(_onUpdateProduit);
+    on<DeleteProduit>(_onDeleteProduit);
+    on<GetCommandesVendeur>(_onGetCommandes);
+    on<UpdateStatutCommande>(_onUpdateStatutCommande);
   }
 
-  Future<void> _onGetVendeurDashboard(
-    GetVendeurDashboard event,
-    Emitter<VendeurState> emit,
-  ) async {
+  Future<void> _onGetDashboard(GetVendeurDashboard event, Emitter<VendeurState> emit) async {
     emit(VendeurLoading());
     try {
       final stats = await getVentesStatsUseCase(event.idVendeur);
-      final produits = await getMesProduitsUseCase(event.idVendeur);
       final commandes = await getCommandesVendeurUseCase(event.idVendeur);
-
-      emit(VendeurDashboardLoaded(
-        stats: stats,
-        produits: produits,
-        commandes: commandes,
-      ));
+      emit(VendeurDashboardLoaded(stats: stats, commandes: commandes));
     } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Impossible de charger le tableau de bord.')));
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors du chargement du tableau de bord.")));
     }
   }
 
-  Future<void> _onGetMesProduits(
-    GetMesProduitsEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
+  Future<void> _onLoadMesProduits(LoadMesProduits event, Emitter<VendeurState> emit) async {
     emit(VendeurLoading());
     try {
       final produits = await getMesProduitsUseCase(event.idVendeur);
-      emit(MesProduitsLoaded(produits));
+      emit(MesProduitsLoaded(produits: produits));
     } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Impossible de charger vos produits.')));
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors du chargement des produits.")));
     }
   }
 
-  Future<void> _onCreateProduit(
-    CreateProduitEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
+  Future<void> _onCreateProduit(CreateProduit event, Emitter<VendeurState> emit) async {
     emit(VendeurLoading());
     try {
-      await createProduitUseCase(event.productData, event.imageUrls);
-      emit(const VendeurActionSuccess('Produit ajouté avec succès !'));
-      add(GetVendeurDashboard(event.idVendeur));
+      await createProduitUseCase(event.produit);
+      emit(VendeurActionSuccess());
     } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, "Erreur lors de l'ajout du produit.")));
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors de la création du produit.")));
     }
   }
 
-  Future<void> _onUpdateProduit(
-    UpdateProduitEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
+  Future<void> _onUpdateProduit(UpdateProduit event, Emitter<VendeurState> emit) async {
     emit(VendeurLoading());
     try {
-      await updateProduitUseCase(event.idProduit, event.productData, event.imageUrls);
-      emit(const VendeurActionSuccess('Produit modifié avec succès !'));
-      add(GetVendeurDashboard(event.idVendeur));
+      await updateProduitUseCase(event.produit);
+      emit(VendeurActionSuccess());
     } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Erreur lors de la modification du produit.')));
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors de la modification du produit.")));
     }
   }
 
-  Future<void> _onDeleteProduit(
-    DeleteProduitEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
+  Future<void> _onDeleteProduit(DeleteProduit event, Emitter<VendeurState> emit) async {
     emit(VendeurLoading());
     try {
       await deleteProduitUseCase(event.idProduit);
-      emit(const VendeurActionSuccess('Produit supprimé avec succès.'));
-      add(GetVendeurDashboard(event.idVendeur));
+      emit(VendeurActionSuccess());
     } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Erreur lors de la suppression du produit.')));
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors de la suppression du produit.")));
     }
   }
 
-  Future<void> _onUpdateStock(
-    UpdateStockEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
-    try {
-      await updateStockUseCase(event.idProduit, event.stock);
-      emit(const VendeurActionSuccess('Stock mis à jour avec succès.'));
-      add(GetVendeurDashboard(event.idVendeur));
-    } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Erreur lors de la mise à jour du stock.')));
-    }
-  }
-
-  Future<void> _onGetCommandesVendeur(
-    GetCommandesVendeurEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
+  Future<void> _onGetCommandes(GetCommandesVendeur event, Emitter<VendeurState> emit) async {
     emit(VendeurLoading());
     try {
       final commandes = await getCommandesVendeurUseCase(event.idVendeur);
-      // Pour éviter de bloquer, on émet un état spécifique ou on recharge via le dashboard.
-      // Dans notre app, on peut utiliser le dashboard ou cet événement pour filtrer.
+      emit(CommandesLoaded(commandes: commandes));
     } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Erreur lors de la récupération des commandes.')));
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors du chargement des commandes.")));
     }
   }
 
-  Future<void> _onGetDetailCommande(
-    GetDetailCommandeEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
+  Future<void> _onUpdateStatutCommande(UpdateStatutCommande event, Emitter<VendeurState> emit) async {
     emit(VendeurLoading());
     try {
-      final items = await getDetailCommandeUseCase(event.idCommande);
-      final livraison = await getLivraisonCommandeUseCase(event.idCommande);
-      emit(DetailCommandeLoaded(items: items, livraison: livraison));
+      await updateStatutCommandeVendeurUseCase(event.idCommande, event.nouveauStatut);
+      emit(VendeurActionSuccess());
     } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Impossible de charger le détail de la commande.')));
-    }
-  }
-
-  Future<void> _onUpdateStatutCommande(
-    UpdateStatutCommandeEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
-    emit(VendeurLoading());
-    try {
-      await updateStatutCommandeVendeurUseCase(event.idCommande, event.statut);
-      emit(const VendeurActionSuccess('Statut de la commande mis à jour.'));
-      add(GetVendeurDashboard(event.idVendeur));
-    } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Erreur de mise à jour de la commande.')));
-    }
-  }
-
-  Future<void> _onGetLivraisonCommande(
-    GetLivraisonCommandeEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
-    emit(VendeurLoading());
-    try {
-      final livraison = await getLivraisonCommandeUseCase(event.idCommande);
-      if (livraison != null) {
-        emit(LivraisonLoaded(livraison));
-      } else {
-        emit(const VendeurError('Aucune livraison trouvée pour cette commande.'));
-      }
-    } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Erreur lors de la récupération de la livraison.')));
-    }
-  }
-
-  Future<void> _onUpdateStatutLivraison(
-    UpdateStatutLivraisonEvent event,
-    Emitter<VendeurState> emit,
-  ) async {
-    emit(VendeurLoading());
-    try {
-      final livraison = await updateStatutLivraisonUseCase(
-        idCommande: event.idCommande,
-        statutLivraison: event.statutLivraison,
-        numeroSuivi: event.numeroSuivi,
-        modeLivraison: event.modeLivraison,
-        adresseLivraison: event.adresseLivraison,
-      );
-      emit(const VendeurActionSuccess('Statut de la livraison mis à jour.'));
-      add(GetVendeurDashboard(event.idVendeur));
-    } catch (e) {
-      emit(VendeurError(mapErrorToMessage(e, 'Erreur lors de la mise à jour de la livraison.')));
+      emit(VendeurError(mapErrorToMessage(e, "Erreur lors de la mise à jour du statut.")));
     }
   }
 }

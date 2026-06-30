@@ -11,4 +11,16 @@ abstract class VendeurRepository {
   // Gestion Commandes
   Future<List<CommandeEntity>> getCommandesRecues(String idVendeur);
   Future<void> updateCommandeStatut(int idCommande, String nouveauStatut);
+  
+  // Nouvelles méthodes
+  Future<List<CommandeEntity>> getCommandesVendeur(String idVendeur);
+  Future<CommandeEntity> getDetailCommande(int idCommande);
+  Future<void> updateStatutCommande(int idCommande, String nouveauStatut);
+  
+  // Livraison
+  Future<dynamic> getLivraisonCommande(int idCommande);
+  Future<void> updateStatutLivraison(int idLivraison, String nouveauStatut);
+  
+  // Stats
+  Future<dynamic> getVentesStats(String idVendeur);
 }

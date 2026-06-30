@@ -1,3 +1,4 @@
+import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
 import 'package:marketplacemada/features/vendeur/domain/repositories/vendeur_repository.dart';
 
 class GetDetailCommandeUseCase {
@@ -5,7 +6,7 @@ class GetDetailCommandeUseCase {
 
   GetDetailCommandeUseCase(this.repository);
 
-  Future<List<Map<String, dynamic>>> call(int idCommande) async {
+  Future<CommandeEntity> call(int idCommande) async {
     return await repository.getDetailCommande(idCommande);
   }
 }

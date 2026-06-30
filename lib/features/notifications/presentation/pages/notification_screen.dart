@@ -5,7 +5,7 @@ import 'package:marketplacemada/features/notifications/presentation/bloc/notific
 import 'package:marketplacemada/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
-import 'package:marketplacemada/core/theme/app_theme.dart';
+import 'package:marketplacemada/app/theme/app_theme.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
