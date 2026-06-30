@@ -163,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 16),
                                 child: InkWell(
-                                  onTap: () => context.go(AppRoutes.vendeur),
+                                  onTap: () => context.push(AppRoutes.vendeur),
                                   borderRadius: BorderRadius.circular(16),
                                   child: Container(
                                     padding: const EdgeInsets.all(16),
