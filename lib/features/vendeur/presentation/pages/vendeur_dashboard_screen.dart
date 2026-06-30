@@ -21,10 +21,10 @@ class _VendeurDashboardScreenState extends State<VendeurDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _tryLoadDashboard();
+    _loadDashboard();
   }
 
-  void _tryLoadDashboard() {
+  void _loadDashboard() {
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthAuthenticated) {
       context.read<VendeurBloc>().add(GetVendeurDashboard(authState.user.id));
@@ -54,7 +54,7 @@ class _VendeurDashboardScreenState extends State<VendeurDashboardScreen> {
             }
           },
           child: RefreshIndicator(
-            onRefresh: () async => _tryLoadDashboard(),
+            onRefresh: () async => _loadDashboard(),
             child: BlocBuilder<VendeurBloc, VendeurState>(
               builder: (context, state) {
                 if (state is VendeurLoading) {
@@ -98,7 +98,7 @@ class _VendeurDashboardScreenState extends State<VendeurDashboardScreen> {
                           Text(state.message, textAlign: TextAlign.center),
                           const SizedBox(height: 16),
                           ElevatedButton(
-                            onPressed: _tryLoadDashboard,
+                            onPressed: _loadDashboard,
                             child: const Text('Réessayer'),
                           ),
                         ],
@@ -107,7 +107,7 @@ class _VendeurDashboardScreenState extends State<VendeurDashboardScreen> {
                   );
                 }
 
-                return const Center(child: Text("Chargement de l'espace vendeur..."));
+                return const Center(child: CircularProgressIndicator());
               },
             ),
           ),
