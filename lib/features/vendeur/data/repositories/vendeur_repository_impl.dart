@@ -87,27 +87,7 @@ class VendeurRepositoryImpl implements VendeurRepository {
 
   @override
   Future<void> updateStatutCommande(int idCommande, String nouveauStatut) async {
-    final commande = await getDetailCommande(idCommande);
     await remoteDataSource.updateCommandeStatut(idCommande, nouveauStatut);
-
-    final labels = {
-      'EN_ATTENTE': 'mise en attente',
-      'CONFIRMEE': 'confirmée',
-      'EXPEDIEE': 'expédiée',
-      'LIVREE': 'livrée',
-      'ANNULEE': 'annulée',
-    };
-    final label = labels[nouveauStatut] ?? nouveauStatut;
-    final client = sl<supabase.SupabaseClient>();
-    await client.from('notifications').insert({
-      'id_client': commande.idClient,
-      'type': 'COMMANDE',
-      'titre': 'Commande $label',
-      'message': 'Votre commande #CMD-${idCommande.toString().padLeft(4, '0')} a été $label.',
-      'reference_type': 'commande',
-      'reference_id': idCommande,
-      'lien_action': '/orders/$idCommande',
-    });
   }
 
   @override
