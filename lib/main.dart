@@ -14,6 +14,8 @@ import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart'
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
+import 'package:marketplacemada/features/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:marketplacemada/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
 import 'package:marketplacemada/features/panier/presentation/bloc/panier_event.dart';
 import 'package:marketplacemada/features/produits/presentation/bloc/produit_bloc.dart';
@@ -163,13 +165,10 @@ class _AuthListenerState extends State<_AuthListener> {
           // Charger les favoris
           context.read<FavoriBloc>().add(LoadFavoris(idClient));
           context.read<FavoriBloc>().add(LoadFavorisVendeurs(idClient));
+          // Charger les notifications
+          context.read<NotificationBloc>().add(LoadNotifications(idClient));
           // Charger le panier
           context.read<PanierBloc>().add(LoadPanier(idClient));
-        } else if (state is AuthUnauthenticated) {
-          // Vider les favoris
-          context.read<FavoriBloc>().add(ClearFavoris());
-          // Vider le panier
-          context.read<PanierBloc>().add(const ResetPanier());
         }
       },
       child: widget.child,

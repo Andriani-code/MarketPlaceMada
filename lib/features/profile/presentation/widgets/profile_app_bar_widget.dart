@@ -1,7 +1,10 @@
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/app/router/app_router.dart';
+import 'package:marketplacemada/features/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:marketplacemada/features/notifications/presentation/bloc/notification_state.dart';
 
 class ProfileAppBarWidget extends StatelessWidget {
   final String userName;
@@ -53,44 +56,50 @@ class ProfileAppBarWidget extends StatelessWidget {
               ),
             ),
           ),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              InkWell(
-                onTap: () => context.push(AppRoutes.notificationsScreen),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: CustomIconWidget(
-                    iconName: 'notifications_outlined',
-                    color: const Color(0xFF1A1A1A),
-                    size: 26,
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  width: 16,
-                  height: 16,
-                  decoration: const BoxDecoration(
-                    color: AppTheme.accent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Text(
-                      '3',
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+          BlocBuilder<NotificationBloc, NotificationState>(
+            builder: (context, state) {
+              final count = state is NotificationLoaded ? state.unreadCount : 0;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  InkWell(
+                    onTap: () => context.push(AppRoutes.notificationsScreen),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: CustomIconWidget(
+                        iconName: 'notifications_outlined',
+                        color: const Color(0xFF1A1A1A),
+                        size: 26,
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
+                  if (count > 0)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Container(
+                        width: 16,
+                        height: 16,
+                        decoration: const BoxDecoration(
+                          color: AppTheme.accent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Text(
+                            count > 9 ? '9+' : '$count',
+                            style: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),

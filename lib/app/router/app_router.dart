@@ -5,7 +5,7 @@ import 'package:marketplacemada/features/profile/presentation/pages/profile_scre
 import 'package:marketplacemada/features/favoris/presentation/pages/favorites_screen.dart';
 import 'package:marketplacemada/features/categories/presentation/pages/categories_screen.dart';
 import 'package:marketplacemada/features/category_detail/presentation/pages/category_detail_screen.dart';
-import 'package:marketplacemada/features/notifications/presentation/pages/notifications_screen.dart';
+import 'package:marketplacemada/features/notifications/presentation/pages/notification_screen.dart';
 
 import 'package:marketplacemada/features/produits/presentation/pages/product_detail_page.dart';
 import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
@@ -107,7 +107,7 @@ class AppRoutes {
           categoryData: state.extra as Map<String, dynamic>?,
         ),
       ),
-      GoRoute(path: notificationsScreen, builder: (context, state) => const NotificationsScreen()),
+      GoRoute(path: notificationsScreen, builder: (context, state) => const NotificationScreen()),
       GoRoute(path: personalInfoScreen, builder: (context, state) => const PersonalInfoScreen()),
       GoRoute(path: securityScreen, builder: (context, state) => const SecurityScreen()),
       GoRoute(path: ordersListScreen, builder: (context, state) => const OrdersListScreen()),
