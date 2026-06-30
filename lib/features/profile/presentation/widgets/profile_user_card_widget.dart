@@ -1,4 +1,3 @@
-
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:marketplacemada/features/auth/domain/entities/user_entity.dart';
 
@@ -18,7 +17,6 @@ class ProfileUserCardWidget extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Avatar
           Container(
             width: 60,
             height: 60,
@@ -26,16 +24,24 @@ class ProfileUserCardWidget extends StatelessWidget {
               color: AppTheme.primary.withAlpha(51),
               shape: BoxShape.circle,
             ),
-            child: Center(
-              child: CustomIconWidget(
-                iconName: 'person',
-                color: AppTheme.primary,
-                size: 34,
-              ),
+            child: ClipOval(
+              child: user.photoUrl != null && user.photoUrl!.isNotEmpty
+                  ? CustomImageWidget(
+                      imageUrl: user.photoUrl,
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.cover,
+                    )
+                  : Center(
+                      child: CustomIconWidget(
+                        iconName: 'person',
+                        color: AppTheme.primary,
+                        size: 34,
+                      ),
+                    ),
             ),
           ),
           const SizedBox(width: 14),
-          // User info
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,7 +74,6 @@ class ProfileUserCardWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          // Edit button
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(

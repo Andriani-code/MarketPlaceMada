@@ -9,6 +9,10 @@ import '../../../panier/presentation/bloc/panier_bloc.dart';
 import '../../../panier/presentation/bloc/panier_event.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../avis/presentation/bloc/avis_bloc.dart';
+import '../../../avis/presentation/bloc/avis_event.dart';
+import '../../../avis/presentation/bloc/avis_state.dart';
+import '../../../avis/domain/entities/avis_entity.dart';
 import '../../domain/entities/produit_entity.dart';
 import '../../presentation/bloc/produit_bloc.dart';
 import '../../presentation/bloc/produit_event.dart';
@@ -48,30 +52,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     },
   ];
 
-  // Mock reviews for now, as there's no review entity/bloc yet
-  final List<Map<String, dynamic>> _mockReviews = [
-    {
-      'nom': 'Miora R.',
-      'note': 5,
-      'commentaire': 'Produit de très bonne qualité, livraison rapide. Je recommande vivement !',
-      'date': 'Il y a 3 jours',
-      'avatar': 'M',
-    },
-    {
-      'nom': 'Jean-Paul A.',
-      'note': 4,
-      'commentaire': 'Beau travail artisanal, conforme à la description. Très satisfait.',
-      'date': 'Il y a 1 semaine',
-      'avatar': 'J',
-    },
-    {
-      'nom': 'Sahondra T.',
-      'note': 5,
-      'commentaire': 'Magnifique ! Exactement ce que je cherchais pour offrir en cadeau.',
-      'date': 'Il y a 2 semaines',
-      'avatar': 'S',
-    },
-  ];
+
 
   String _formatPrice(double price) {
     final formatted = price.toStringAsFixed(0).replaceAllMapped(
@@ -92,7 +73,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
     context.read<PanierBloc>().add(
       AddToPanierWithCheck(
-        idClient: (authState as AuthAuthenticated).user.id,
+        idClient: authState.user.id,
         idProduit: widget.product.idProduit,
         idVendeur: widget.product.idVendeur,
         quantite: _quantity,
@@ -158,6 +139,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   void initState() {
     super.initState();
     context.read<ProduitBloc>().add(LoadProduitDetails(widget.product.idProduit));
+    context.read<AvisBloc>().add(LoadAvis(widget.product.idProduit));
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      context.read<AvisBloc>().add(CheckClientReview(widget.product.idProduit, authState.user.id));
+    }
   }
 
   @override
@@ -705,12 +691,29 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   color: const Color(0xFF1A1A1A),
                 ),
               ),
-              Text(
-                'Voir tout ($nbAvis)',
-                style: GoogleFonts.dmSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primary,
+              GestureDetector(
+                onTap: () => _navigateToAvisForm(product),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.edit_outlined, size: 14, color: AppTheme.primary),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Donner mon avis',
+                        style: GoogleFonts.dmSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -804,14 +807,56 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           const SizedBox(height: 20),
           const Divider(height: 1),
           const SizedBox(height: 16),
-          ..._mockReviews.map((review) => _buildReviewItem(review)),
+          BlocBuilder<AvisBloc, AvisState>(
+            builder: (context, state) {
+              if (state is AvisLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state is AvisLoaded) {
+                final avis = state.avis;
+                if (avis.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: Text(
+                        'Aucun avis pour le moment. Soyez le premier à donner votre avis !',
+                        style: GoogleFonts.dmSans(
+                          fontSize: 13,
+                          color: Colors.grey.shade500,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  );
+                }
+                return Column(
+                  children: avis.take(3).map((a) => _buildReviewItem(a)).toList(),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildReviewItem(Map<String, dynamic> review) {
-    final note = review['note'] as int;
+  void _navigateToAvisForm(ProduitEntity product) {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) {
+      context.push(AppRoutes.loginScreen);
+      return;
+    }
+    context.push(
+      AppRoutes.avisForm,
+      extra: {
+        'idProduit': product.idProduit,
+        'nomProduit': product.nom,
+      },
+    );
+  }
+
+  Widget _buildReviewItem(AvisEntity review) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -827,14 +872,18 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  review['avatar'] as String,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primary,
-                  ),
-                ),
+                child: review.photoClient != null
+                    ? ClipOval(
+                        child: Image.network(review.photoClient!, fit: BoxFit.cover),
+                      )
+                    : Text(
+                        (review.nomClient ?? 'A').substring(0, 1).toUpperCase(),
+                        style: GoogleFonts.dmSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primary,
+                        ),
+                      ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -842,7 +891,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      review['nom'] as String,
+                      review.nomClient ?? 'Client',
                       style: GoogleFonts.dmSans(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -854,7 +903,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         ...List.generate(
                           5,
                           (i) => Icon(
-                            i < note
+                            i < review.note
                                 ? Icons.star_rounded
                                 : Icons.star_outline_rounded,
                             color: AppTheme.accent,
@@ -863,7 +912,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          review['date'] as String,
+                          review.dateAvis != null
+                              ? _formatDate(review.dateAvis!)
+                              : '',
                           style: GoogleFonts.dmSans(
                             fontSize: 11,
                             color: Colors.grey.shade400,
@@ -876,20 +927,32 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            review['commentaire'] as String,
-            style: GoogleFonts.dmSans(
-              fontSize: 13,
-              color: const Color(0xFF555555),
-              height: 1.5,
+          if (review.commentaire != null && review.commentaire!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              review.commentaire!,
+              style: GoogleFonts.dmSans(
+                fontSize: 13,
+                color: const Color(0xFF555555),
+                height: 1.5,
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 12),
           Divider(height: 1, color: Colors.grey.shade100),
         ],
       ),
     );
+  }
+
+  String _formatDate(DateTime date) {
+    final now = DateTime.now();
+    final diff = now.difference(date);
+    if (diff.inDays == 0) return "Aujourd'hui";
+    if (diff.inDays == 1) return 'Hier';
+    if (diff.inDays < 7) return 'Il y a ${diff.inDays} jours';
+    if (diff.inDays < 30) return 'Il y a ${(diff.inDays / 7).floor()} semaines';
+    return 'Il y a ${(diff.inDays / 30).floor()} mois';
   }
 
   Widget _buildBottomBar(ProduitEntity product) {

@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import 'package:marketplacemada/core/services/storage_service.dart';
+import 'package:marketplacemada/core/services/image_picker_service.dart';
 import 'package:marketplacemada/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:marketplacemada/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:marketplacemada/features/auth/domain/repositories/auth_repository.dart';
@@ -84,6 +86,15 @@ import 'package:marketplacemada/features/profile/domain/repositories/adresse_rep
 import 'package:marketplacemada/features/profile/domain/usecases/get_adresses_usecase.dart';
 import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.dart';
 
+// Avis (Reviews)
+import 'package:marketplacemada/features/avis/data/datasources/avis_remote_datasource.dart';
+import 'package:marketplacemada/features/avis/data/repositories/avis_repository_impl.dart';
+import 'package:marketplacemada/features/avis/domain/repositories/avis_repository.dart';
+import 'package:marketplacemada/features/avis/domain/usecases/add_avis_usecase.dart';
+import 'package:marketplacemada/features/avis/domain/usecases/get_avis_by_produit_usecase.dart';
+import 'package:marketplacemada/features/avis/domain/usecases/has_client_reviewed_usecase.dart';
+import 'package:marketplacemada/features/avis/presentation/bloc/avis_bloc.dart';
+
 // Notifications
 import 'package:marketplacemada/features/notifications/data/datasources/notification_remote_datasource.dart';
 import 'package:marketplacemada/features/notifications/data/repositories/notification_repository_impl.dart';
@@ -116,6 +127,13 @@ Future<void> initDependencies() async {
   // Supabase client
   final supabaseClient = supabase.Supabase.instance.client;
   sl.registerLazySingleton<supabase.SupabaseClient>(() => supabaseClient);
+
+  // ==========================================
+  // Services (Image Picker, Storage)
+  // ==========================================
+
+  sl.registerLazySingleton<ImagePickerService>(() => ImagePickerService());
+  sl.registerLazySingleton<StorageService>(() => StorageService(supabaseClient));
 
   // ==========================================
   // Auth
@@ -332,6 +350,27 @@ Future<void> initDependencies() async {
   );
 
   // ==========================================
+  // Avis (Reviews)
+  // ==========================================
+
+  sl.registerLazySingleton<AvisRemoteDataSource>(
+    () => AvisRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<AvisRepository>(
+    () => AvisRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => AddAvisUseCase(sl()));
+  sl.registerLazySingleton(() => GetAvisByProduitUseCase(sl()));
+  sl.registerLazySingleton(() => HasClientReviewedUseCase(sl()));
+  sl.registerFactory(
+    () => AvisBloc(
+      getAvisByProduitUseCase: sl(),
+      addAvisUseCase: sl(),
+      hasClientReviewedUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
   // Vendeur
   // ==========================================
 
@@ -345,7 +384,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => CreateProduitUseCase(sl()));
   sl.registerLazySingleton(() => UpdateProduitUseCase(sl()));
   sl.registerLazySingleton(() => DeleteProduitUseCase(sl()));
-  sl.registerLazySingleton(() => UpdateStockUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateStockUseCase());
   sl.registerLazySingleton(() => GetCommandesVendeurUseCase(sl()));
   sl.registerLazySingleton(() => GetDetailCommandeUseCase(sl()));
   sl.registerLazySingleton(() => UpdateStatutCommandeVendeurUseCase(sl()));

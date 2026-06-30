@@ -1,6 +1,10 @@
+import 'dart:typed_data';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/core/services/image_picker_service.dart';
+import 'package:marketplacemada/core/services/storage_service.dart';
+import 'package:marketplacemada/core/di/injection_container.dart';
 import 'package:marketplacemada/features/paiement/domain/entities/paiement_entity.dart';
 import 'package:marketplacemada/features/paiement/presentation/bloc/paiement_bloc.dart';
 import 'package:marketplacemada/features/paiement/presentation/bloc/paiement_event.dart';
@@ -28,10 +32,15 @@ class PaiementFlowScreen extends StatefulWidget {
 
 class _PaiementFlowScreenState extends State<PaiementFlowScreen> {
   bool _preuveSoumise = false;
+  Uint8List? _screenshotBytes;
+  bool _isUploading = false;
 
   final _numeroCtrl = TextEditingController();
   final _refCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
+  final _imagePickerService = sl<ImagePickerService>();
+  final _storageService = sl<StorageService>();
 
   @override
   void initState() {
@@ -49,6 +58,13 @@ class _PaiementFlowScreenState extends State<PaiementFlowScreen> {
     _numeroCtrl.dispose();
     _refCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickScreenshot() async {
+    final bytes = await _imagePickerService.pickImageBytes();
+    if (bytes != null) {
+      setState(() => _screenshotBytes = bytes);
+    }
   }
 
   String _formatPrice(double price) {
@@ -369,6 +385,53 @@ class _PaiementFlowScreenState extends State<PaiementFlowScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            GestureDetector(
+              onTap: _pickScreenshot,
+              child: Container(
+                height: 120,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8F8F8),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: _screenshotBytes != null ? AppTheme.primary : const Color(0xFFE0E0E0),
+                    width: _screenshotBytes != null ? 2 : 1,
+                  ),
+                ),
+                child: _screenshotBytes != null
+                    ? Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.memory(_screenshotBytes!, fit: BoxFit.cover, width: double.infinity),
+                          ),
+                          Positioned(
+                            top: 4, right: 4,
+                            child: GestureDetector(
+                              onTap: () => setState(() => _screenshotBytes = null),
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  color: Colors.black54, shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.close, size: 14, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.camera_alt_outlined, size: 32, color: Color(0xFF999999)),
+                          SizedBox(height: 6),
+                          Text('Ajouter une capture d\'écran *',
+                            style: TextStyle(fontSize: 12, color: Color(0xFF999999)),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+            const SizedBox(height: 14),
             _buildFormField(
               controller: _numeroCtrl,
               label: 'Numéro expéditeur *',
@@ -387,12 +450,14 @@ class _PaiementFlowScreenState extends State<PaiementFlowScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _submitPreuve,
+                onPressed: _isUploading ? null : _submitPreuve,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('Envoyer la preuve', style: TextStyle(fontSize: 14)),
+                child: _isUploading
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Envoyer la preuve', style: TextStyle(fontSize: 14)),
               ),
             ),
           ],
@@ -462,15 +527,41 @@ class _PaiementFlowScreenState extends State<PaiementFlowScreen> {
     );
   }
 
-  void _submitPreuve() {
+  Future<void> _submitPreuve() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_screenshotBytes == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Veuillez joindre une capture d\'écran du transfert')),
+      );
+      return;
+    }
 
-    context.read<PaiementBloc>().add(
-          EnregistrerPreuve(
-            idPaiement: widget.idPaiement,
-            numeroExpediteur: _numeroCtrl.text.trim(),
-            referenceTransaction: _refCtrl.text.trim(),
-          ),
+    setState(() => _isUploading = true);
+
+    try {
+      final captureUrl = await _storageService.uploadImage(
+        bucket: 'payments',
+        imageBytes: _screenshotBytes!,
+        fileName: 'paiement_${widget.idPaiement}.jpg',
+      );
+
+      if (mounted) {
+        context.read<PaiementBloc>().add(
+              EnregistrerPreuve(
+                idPaiement: widget.idPaiement,
+                numeroExpediteur: _numeroCtrl.text.trim(),
+                referenceTransaction: _refCtrl.text.trim(),
+                captureUrl: captureUrl,
+              ),
+            );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isUploading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur lors de l\'upload: $e')),
         );
+      }
+    }
   }
 }

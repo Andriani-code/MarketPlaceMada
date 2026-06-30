@@ -1,7 +1,9 @@
-import 'package:marketplacemada/features/produits/data/models/produit_model.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import 'package:marketplacemada/core/di/injection_container.dart';
 import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
 import 'package:marketplacemada/features/vendeur/data/datasources/vendeur_remote_datasource.dart';
+import 'package:marketplacemada/features/vendeur/domain/entities/vente_stat_entity.dart';
 import 'package:marketplacemada/features/vendeur/domain/repositories/vendeur_repository.dart';
 
 class VendeurRepositoryImpl implements VendeurRepository {
@@ -24,7 +26,12 @@ class VendeurRepositoryImpl implements VendeurRepository {
       'id_categorie': produit.idCategorie,
       'id_vendeur': produit.idVendeur,
     };
-    await remoteDataSource.addProduit(produitData);
+    final response = await remoteDataSource.addProduit(produitData);
+    final newId = response['id_produit'] as int;
+
+    if (produit.imageUrl != null) {
+      await remoteDataSource.addImageProduit(newId, produit.imageUrl!);
+    }
   }
 
   @override
@@ -35,12 +42,23 @@ class VendeurRepositoryImpl implements VendeurRepository {
       'prix': produit.prix,
       'stock': produit.stock,
       'id_categorie': produit.idCategorie,
+      'id_vendeur': produit.idVendeur,
     };
     await remoteDataSource.updateProduit(produit.idProduit, updates);
+
+    if (produit.imageUrl != null) {
+      final existingImages = await remoteDataSource.getImageProduits(produit.idProduit);
+      if (existingImages.isEmpty) {
+        await remoteDataSource.addImageProduit(produit.idProduit, produit.imageUrl!);
+      } else {
+        await remoteDataSource.updateImageProduit(existingImages.first['id_image'] as int, produit.imageUrl!);
+      }
+    }
   }
 
   @override
   Future<void> deleteProduit(int idProduit) async {
+    await remoteDataSource.deleteImageProduits(idProduit);
     await remoteDataSource.deleteProduit(idProduit);
   }
 
@@ -52,7 +70,8 @@ class VendeurRepositoryImpl implements VendeurRepository {
 
   @override
   Future<CommandeEntity> getDetailCommande(int idCommande) async {
-    throw UnimplementedError();
+    final model = await remoteDataSource.getDetailCommande(idCommande);
+    return model.toEntity();
   }
 
   @override
@@ -61,17 +80,75 @@ class VendeurRepositoryImpl implements VendeurRepository {
   }
 
   @override
+  Future<List<CommandeEntity>> getCommandesRecues(String idVendeur) async {
+    return getCommandesVendeur(idVendeur);
+  }
+
+  @override
+  Future<void> updateCommandeStatut(int idCommande, String nouveauStatut) async {
+    await updateStatutCommande(idCommande, nouveauStatut);
+  }
+
+  @override
   Future<dynamic> getLivraisonCommande(int idCommande) async {
-     throw UnimplementedError();
+    return null;
   }
 
   @override
   Future<void> updateStatutLivraison(int idLivraison, String nouveauStatut) async {
-    throw UnimplementedError();
+    // Not implemented yet
   }
 
   @override
-  Future<dynamic> getVentesStats(String idVendeur) async {
-    throw UnimplementedError();
+  Future<VenteStatEntity> getVentesStats(String idVendeur) async {
+    final client = sl<supabase.SupabaseClient>();
+
+    final produits = await client
+        .from('produits')
+        .select('id_produit, stock')
+        .eq('id_vendeur', idVendeur);
+
+    final commandes = await client
+        .from('commandes')
+        .select('montant_total, statut_commande, date_commande')
+        .eq('id_artisan', idVendeur);
+
+    final nombreProduits = (produits as List).length;
+    final produitsRupture = (produits as List).where((p) => (p['stock'] as int) <= 0).length;
+
+    double chiffreAffaires = 0;
+    int nombreCommandes = 0;
+
+    final joursSemaine = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    final ventesParJour = <String, double>{};
+    for (final j in joursSemaine) {
+      ventesParJour[j] = 0;
+    }
+
+    for (final cmd in (commandes as List)) {
+      if (cmd['statut_commande'] == 'LIVREE' || cmd['statut_commande'] == 'CONFIRMEE') {
+        chiffreAffaires += (cmd['montant_total'] as num).toDouble();
+        nombreCommandes++;
+      }
+      final dateStr = cmd['date_commande'] as String?;
+      if (dateStr != null) {
+        final date = DateTime.tryParse(dateStr);
+        if (date != null) {
+          final dayIndex = date.weekday - 1; // DateTime.monday = 1
+          if (dayIndex >= 0 && dayIndex < 7) {
+            ventesParJour[joursSemaine[dayIndex]] =
+                (ventesParJour[joursSemaine[dayIndex]] ?? 0) + (cmd['montant_total'] as num).toDouble();
+          }
+        }
+      }
+    }
+
+    return VenteStatEntity(
+      chiffreAffaires: chiffreAffaires,
+      nombreCommandes: nombreCommandes,
+      nombreProduits: nombreProduits,
+      produitsRupture: produitsRupture,
+      ventesParJour: ventesParJour,
+    );
   }
 }

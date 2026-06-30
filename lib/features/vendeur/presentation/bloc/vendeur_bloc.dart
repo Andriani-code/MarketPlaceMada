@@ -8,6 +8,7 @@ import 'package:marketplacemada/features/vendeur/domain/usecases/get_commandes_v
 import 'package:marketplacemada/features/vendeur/domain/usecases/get_detail_commande_usecase.dart';
 import 'package:marketplacemada/features/vendeur/domain/usecases/get_livraison_commande_usecase.dart';
 import 'package:marketplacemada/features/vendeur/domain/usecases/update_statut_livraison_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/update_statut_commande_vendeur_usecase.dart';
 import 'package:marketplacemada/features/vendeur/domain/usecases/get_ventes_stats_usecase.dart';
 import 'package:marketplacemada/features/vendeur/presentation/bloc/vendeur_event.dart';
 import 'package:marketplacemada/features/vendeur/presentation/bloc/vendeur_state.dart';

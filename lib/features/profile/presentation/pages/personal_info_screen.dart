@@ -1,5 +1,14 @@
+import 'dart:typed_data';
 import 'package:marketplacemada/core/app_export.dart';
+import 'package:marketplacemada/core/services/image_picker_service.dart';
+import 'package:marketplacemada/core/services/storage_service.dart';
+import 'package:marketplacemada/core/di/injection_container.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_event.dart';
+import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class PersonalInfoScreen extends StatefulWidget {
   const PersonalInfoScreen({super.key});
@@ -10,12 +19,31 @@ class PersonalInfoScreen extends StatefulWidget {
 
 class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nomController = TextEditingController(text: 'Rakoto');
-  final _prenomController = TextEditingController(text: 'Andrianina');
-  final _emailController = TextEditingController(text: 'rakoto.andrianina@gmail.com');
-  final _telephoneController = TextEditingController(text: '+261 34 12 345 67');
-  final _adresseController = TextEditingController(text: 'Lot II K 15 Andohatapenaka, Antananarivo 101');
+  final _nomController = TextEditingController();
+  final _prenomController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _telephoneController = TextEditingController();
+  final _adresseController = TextEditingController();
   bool _isEditing = false;
+  Uint8List? _selectedImageBytes;
+  bool _isUploading = false;
+
+  final _imagePickerService = sl<ImagePickerService>();
+  final _storageService = sl<StorageService>();
+
+  @override
+  void initState() {
+    super.initState();
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      final user = authState.user;
+      _nomController.text = user.nom;
+      _prenomController.text = user.prenom;
+      _emailController.text = user.email;
+      _telephoneController.text = user.telephone ?? '';
+      _adresseController.text = ''; // adresse non stockée dans l'entity
+    }
+  }
 
   @override
   void dispose() {
@@ -25,6 +53,72 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     _telephoneController.dispose();
     _adresseController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    final bytes = await _imagePickerService.pickImageBytes();
+    if (bytes != null) {
+      setState(() => _selectedImageBytes = bytes);
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isUploading = true);
+
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) {
+      setState(() => _isUploading = false);
+      return;
+    }
+
+    try {
+      String? photoUrl;
+      if (_selectedImageBytes != null) {
+        photoUrl = await _storageService.uploadImage(
+          bucket: 'profiles',
+          imageBytes: _selectedImageBytes!,
+          fileName: 'profile_${authState.user.id}.jpg',
+        );
+      }
+
+      final supabaseClient = sl.get<supabase.SupabaseClient>();
+      final updates = <String, dynamic>{
+        'nom': _nomController.text.trim(),
+        'prenom': _prenomController.text.trim(),
+        if (_telephoneController.text.trim().isNotEmpty) 'telephone': _telephoneController.text.trim(),
+        if (photoUrl != null) 'photo_profil': photoUrl,
+      };
+      await supabaseClient.from('utilisateurs').update(updates).eq('id', authState.user.id);
+
+      if (mounted) {
+        context.read<AuthBloc>().add(SyncAuthSessionEvent());
+        setState(() {
+          _isEditing = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profil mis à jour')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
+    }
+  }
+
+  String? _getPhotoUrl() {
+    if (_selectedImageBytes != null) return null;
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      return authState.user.photoUrl;
+    }
+    return null;
   }
 
   @override
@@ -110,12 +204,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: ElevatedButton(
-                                onPressed: () {
-                                  if (_formKey.currentState!.validate()) {
-                                    setState(() => _isEditing = false);
-                                  }
-                                },
-                                child: const Text('Enregistrer'),
+                                onPressed: _isUploading ? null : _saveProfile,
+                                child: _isUploading
+                                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                                    : const Text('Enregistrer'),
                               ),
                             ),
                           ],
@@ -162,29 +254,62 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   }
 
   Widget _buildAvatarSection() {
+    final photoUrl = _getPhotoUrl();
+
     return Center(
       child: Column(
         children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryContainer,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppTheme.primary.withAlpha(77), width: 3),
-            ),
-            child: Center(
-              child: CustomIconWidget(
-                iconName: 'person',
-                color: AppTheme.primary,
-                size: 44,
-              ),
+          GestureDetector(
+            onTap: _isEditing ? _pickImage : null,
+            child: Stack(
+              children: [
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryContainer,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppTheme.primary.withAlpha(77), width: 3),
+                  ),
+                  child: ClipOval(
+                    child: _selectedImageBytes != null
+                        ? Image.memory(_selectedImageBytes!, fit: BoxFit.cover)
+                        : photoUrl != null
+                            ? CustomImageWidget(
+                                imageUrl: photoUrl,
+                                width: 80,
+                                height: 80,
+                                fit: BoxFit.cover,
+                              )
+                            : Center(
+                                child: CustomIconWidget(
+                                  iconName: 'person',
+                                  color: AppTheme.primary,
+                                  size: 44,
+                                ),
+                              ),
+                  ),
+                ),
+                if (_isEditing)
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.camera_alt, size: 16, color: Colors.white),
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
           if (_isEditing)
             GestureDetector(
-              onTap: () {},
+              onTap: _pickImage,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(

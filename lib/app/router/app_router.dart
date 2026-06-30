@@ -24,6 +24,7 @@ import 'package:marketplacemada/features/orders/domain/entities/commande_entity.
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:marketplacemada/features/avis/presentation/pages/avis_form_screen.dart';
 
 // Vendeur Pages
 import 'package:marketplacemada/features/vendeur/presentation/pages/vendeur_dashboard_screen.dart';
@@ -54,6 +55,7 @@ class AppRoutes {
   static const String artisanVerification = '/artisan-verification';
   static const String vendeurValidation = '/vendeur-validation';
   static const String vendeur = '/vendeur';
+  static const String avisForm = '/avis-form';
 
   static final GoRouter router = GoRouter(
     initialLocation: initial,
@@ -66,6 +68,7 @@ class AppRoutes {
 
       // Routes protégées : nécessitent une connexion
       const protectedRoutes = {
+        AppRoutes.avisForm,
         AppRoutes.profileScreen,
         AppRoutes.ordersListScreen,
         AppRoutes.orderDetailScreen,
@@ -175,6 +178,16 @@ class AppRoutes {
         builder: (context, state) => CommandeVendeurDetailScreen(
           order: state.extra as CommandeEntity,
         ),
+      ),
+      GoRoute(
+        path: avisForm,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return AvisFormScreen(
+            idProduit: extra['idProduit'] as int,
+            nomProduit: extra['nomProduit'] as String,
+          );
+        },
       ),
     ],
   );

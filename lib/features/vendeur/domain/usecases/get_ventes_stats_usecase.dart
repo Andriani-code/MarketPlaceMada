@@ -1,3 +1,4 @@
+import 'package:marketplacemada/features/vendeur/domain/entities/vente_stat_entity.dart';
 import 'package:marketplacemada/features/vendeur/domain/repositories/vendeur_repository.dart';
 
 class GetVentesStatsUseCase {
@@ -5,7 +6,7 @@ class GetVentesStatsUseCase {
 
   GetVentesStatsUseCase(this.repository);
 
-  Future<dynamic> call(String idVendeur) async {
+  Future<VenteStatEntity> call(String idVendeur) async {
     return await repository.getVentesStats(idVendeur);
   }
 }

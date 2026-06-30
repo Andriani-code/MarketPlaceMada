@@ -9,7 +9,6 @@ import 'package:marketplacemada/features/vendeur/presentation/bloc/vendeur_event
 import 'package:marketplacemada/features/vendeur/presentation/bloc/vendeur_state.dart';
 import 'package:marketplacemada/features/vendeur/domain/entities/vente_stat_entity.dart';
 import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
-import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 
 class VendeurDashboardScreen extends StatefulWidget {
   const VendeurDashboardScreen({super.key});
