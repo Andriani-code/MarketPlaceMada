@@ -93,6 +93,23 @@ import 'package:marketplacemada/features/notifications/domain/usecases/mark_as_r
 import 'package:marketplacemada/features/notifications/domain/usecases/get_unread_count_usecase.dart';
 import 'package:marketplacemada/features/notifications/presentation/bloc/notification_bloc.dart';
 
+// Vendeur
+import 'package:marketplacemada/features/vendeur/data/datasources/vendeur_remote_datasource.dart';
+import 'package:marketplacemada/features/vendeur/data/repositories/vendeur_repository_impl.dart';
+import 'package:marketplacemada/features/vendeur/domain/repositories/vendeur_repository.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/get_mes_produits_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/create_produit_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/update_produit_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/delete_produit_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/update_stock_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/get_commandes_vendeur_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/get_detail_commande_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/update_statut_commande_vendeur_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/get_livraison_commande_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/update_statut_livraison_usecase.dart';
+import 'package:marketplacemada/features/vendeur/domain/usecases/get_ventes_stats_usecase.dart';
+import 'package:marketplacemada/features/vendeur/presentation/bloc/vendeur_bloc.dart';
+
 final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -311,6 +328,43 @@ Future<void> initDependencies() async {
       getNotificationsUseCase: sl(),
       markAsReadUseCase: sl(),
       getUnreadCountUseCase: sl(),
+    ),
+  );
+
+  // ==========================================
+  // Vendeur
+  // ==========================================
+
+  sl.registerLazySingleton<VendeurRemoteDataSource>(
+    () => VendeurRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<VendeurRepository>(
+    () => VendeurRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetMesProduitsUseCase(sl()));
+  sl.registerLazySingleton(() => CreateProduitUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateProduitUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteProduitUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateStockUseCase(sl()));
+  sl.registerLazySingleton(() => GetCommandesVendeurUseCase(sl()));
+  sl.registerLazySingleton(() => GetDetailCommandeUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateStatutCommandeVendeurUseCase(sl()));
+  sl.registerLazySingleton(() => GetLivraisonCommandeUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateStatutLivraisonUseCase(sl()));
+  sl.registerLazySingleton(() => GetVentesStatsUseCase(sl()));
+  sl.registerFactory(
+    () => VendeurBloc(
+      getMesProduitsUseCase: sl(),
+      createProduitUseCase: sl(),
+      updateProduitUseCase: sl(),
+      deleteProduitUseCase: sl(),
+      updateStockUseCase: sl(),
+      getCommandesVendeurUseCase: sl(),
+      getDetailCommandeUseCase: sl(),
+      updateStatutCommandeVendeurUseCase: sl(),
+      getLivraisonCommandeUseCase: sl(),
+      updateStatutLivraisonUseCase: sl(),
+      getVentesStatsUseCase: sl(),
     ),
   );
 }
