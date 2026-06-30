@@ -74,6 +74,8 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     }
 
     try {
+      String? oldPhotoUrl = authState.user.photoUrl;
+
       String? photoUrl;
       if (_selectedImageBytes != null) {
         photoUrl = await _storageService.uploadImage(
@@ -81,6 +83,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
           imageBytes: _selectedImageBytes!,
           fileName: 'profile_${authState.user.id}.jpg',
         );
+      }
+
+      if (oldPhotoUrl != null && photoUrl != null && oldPhotoUrl != photoUrl) {
+        await _storageService.deleteImage('profiles', oldPhotoUrl);
       }
 
       final supabaseClient = sl.get<supabase.SupabaseClient>();

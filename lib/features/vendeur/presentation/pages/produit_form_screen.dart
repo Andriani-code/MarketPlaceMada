@@ -74,10 +74,18 @@ class _ProduitFormScreenState extends State<ProduitFormScreen> {
     final authState = context.read<AuthBloc>().state;
     if (authState is! AuthAuthenticated) {
       setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vous devez être connecté pour ajouter un produit')),
+      );
       return;
     }
 
     try {
+      String? oldImageUrl;
+      if (_selectedImageBytes != null && widget.product != null) {
+        oldImageUrl = widget.product?.imageUrl;
+      }
+
       String? imageUrl;
       if (_selectedImageBytes != null) {
         imageUrl = await _storageService.uploadImage(
@@ -85,6 +93,10 @@ class _ProduitFormScreenState extends State<ProduitFormScreen> {
           imageBytes: _selectedImageBytes!,
           fileName: _selectedImageName ?? 'product.jpg',
         );
+      }
+
+      if (oldImageUrl != null && oldImageUrl != imageUrl) {
+        await _storageService.deleteImage('products', oldImageUrl);
       }
 
       final produit = ProduitEntity(
@@ -106,10 +118,19 @@ class _ProduitFormScreenState extends State<ProduitFormScreen> {
         }
         context.pop();
       }
-    } catch (e) {
+    } on ArgumentError catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text(e.message)),
+        );
+      }
+    } catch (e) {
+      final msg = e.toString().contains('Unauthorized') || e.toString().contains('401') || e.toString().contains('403')
+          ? 'Action non autorisée. Vérifiez que le bucket "products" existe dans Supabase et que les politiques RLS sont appliquées.'
+          : 'Erreur: $e';
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(msg)),
         );
       }
     } finally {

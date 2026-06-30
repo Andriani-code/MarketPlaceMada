@@ -396,7 +396,7 @@ Future<void> initDependencies() async {
     () => VendeurRemoteDataSource(sl()),
   );
   sl.registerLazySingleton<VendeurRepository>(
-    () => VendeurRepositoryImpl(sl()),
+    () => VendeurRepositoryImpl(sl(), sl()),
   );
   sl.registerLazySingleton(() => GetMesProduitsUseCase(sl()));
   sl.registerLazySingleton(() => CreateProduitUseCase(sl()));

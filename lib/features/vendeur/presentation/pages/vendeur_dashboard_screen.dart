@@ -21,10 +21,10 @@ class _VendeurDashboardScreenState extends State<VendeurDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _loadDashboard();
+    _tryLoadDashboard();
   }
 
-  void _loadDashboard() {
+  void _tryLoadDashboard() {
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthAuthenticated) {
       context.read<VendeurBloc>().add(GetVendeurDashboard(authState.user.id));
@@ -47,62 +47,69 @@ class _VendeurDashboardScreenState extends State<VendeurDashboardScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundLight,
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async => _loadDashboard(),
-          child: BlocBuilder<VendeurBloc, VendeurState>(
-            builder: (context, state) {
-              if (state is VendeurLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
+        child: BlocListener<AuthBloc, AuthState>(
+          listener: (context, authState) {
+            if (authState is AuthAuthenticated) {
+              context.read<VendeurBloc>().add(GetVendeurDashboard(authState.user.id));
+            }
+          },
+          child: RefreshIndicator(
+            onRefresh: () async => _tryLoadDashboard(),
+            child: BlocBuilder<VendeurBloc, VendeurState>(
+              builder: (context, state) {
+                if (state is VendeurLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-              if (state is VendeurDashboardLoaded) {
-                return SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 16),
-                        _buildHeader(context),
-                        const SizedBox(height: 20),
-                        _buildStatsGrid(state.stats),
-                        const SizedBox(height: 20),
-                        _buildChart(state.stats.ventesParJour),
-                        const SizedBox(height: 20),
-                        _buildActionButtons(context),
-                        const SizedBox(height: 24),
-                        _buildRecentOrders(context, state.commandes),
-                        const SizedBox(height: 30),
-                      ],
+                if (state is VendeurDashboardLoaded) {
+                  return SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 16),
+                          _buildHeader(context),
+                          const SizedBox(height: 20),
+                          _buildStatsGrid(state.stats),
+                          const SizedBox(height: 20),
+                          _buildChart(state.stats.ventesParJour),
+                          const SizedBox(height: 20),
+                          _buildActionButtons(context),
+                          const SizedBox(height: 24),
+                          _buildRecentOrders(context, state.commandes),
+                          const SizedBox(height: 30),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              }
+                  );
+                }
 
-              if (state is VendeurError) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.error_outline_rounded, size: 48, color: Colors.red),
-                        const SizedBox(height: 12),
-                        Text(state.message, textAlign: TextAlign.center),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: _loadDashboard,
-                          child: const Text('Réessayer'),
-                        ),
-                      ],
+                if (state is VendeurError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.error_outline_rounded, size: 48, color: Colors.red),
+                          const SizedBox(height: 12),
+                          Text(state.message, textAlign: TextAlign.center),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: _tryLoadDashboard,
+                            child: const Text('Réessayer'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              }
+                  );
+                }
 
-              return const Center(child: Text("Chargement de l'espace vendeur..."));
-            },
+                return const Center(child: Text("Chargement de l'espace vendeur..."));
+              },
+            ),
           ),
         ),
       ),

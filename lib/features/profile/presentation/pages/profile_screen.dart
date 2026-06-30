@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:marketplacemada/core/app_export.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import 'package:marketplacemada/app/router/app_router.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_bloc.dart';
@@ -12,6 +13,7 @@ import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.
 import 'package:marketplacemada/features/profile/presentation/bloc/adresse_event.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
+import 'package:marketplacemada/core/di/injection_container.dart';
 import '../widgets/profile_addresses_widget.dart';
 import '../widgets/profile_app_bar_widget.dart';
 import '../widgets/profile_orders_widget.dart';
@@ -26,18 +28,43 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  bool _isVendeurValide = false;
+  bool _vendorCheckDone = false;
+
   @override
   void initState() {
     super.initState();
     _loadUserData();
   }
 
-  void _loadUserData() {
+  Future<void> _loadUserData() async {
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthAuthenticated) {
       final userId = authState.user.id;
       context.read<CommandeBloc>().add(GetCommandesClient(userId));
       context.read<AdresseBloc>().add(LoadAdresses(userId));
+      await _checkVendeurStatus(userId);
+    }
+  }
+
+  Future<void> _checkVendeurStatus(String userId) async {
+    try {
+      final client = sl<supabase.SupabaseClient>();
+      final result = await client
+          .from('vendeurs')
+          .select('statut_validation')
+          .eq('id', userId)
+          .maybeSingle();
+      if (mounted) {
+        setState(() {
+          _isVendeurValide = result != null;
+          _vendorCheckDone = true;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _vendorCheckDone = true);
+      }
     }
   }
 
@@ -115,7 +142,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Expanded(
                       child: RefreshIndicator(
                         onRefresh: () async {
-                          _loadUserData();
+                          await _loadUserData();
                           final authState = context.read<AuthBloc>().state;
                           if (authState is AuthAuthenticated) {
                             context.read<FavoriBloc>().add(LoadFavoris(authState.user.id));
@@ -131,8 +158,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: ProfileUserCardWidget(user: user),
                             ),
-                            if (user.isVendeur) ...[
-                              const SizedBox(height: 16),
+                            if (user.isVendeur && _isVendeurValide) ...[
+                              const SizedBox(height: 20),
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 16),
                                 child: InkWell(

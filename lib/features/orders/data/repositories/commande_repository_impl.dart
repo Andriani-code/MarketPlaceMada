@@ -43,6 +43,30 @@ class CommandeRepositoryImpl implements CommandeRepository {
       });
     }
 
+    // Notify the client
+    await supabaseClient.from('notifications').insert({
+      'id_client': idClient,
+      'type': 'COMMANDE',
+      'titre': 'Commande confirmée',
+      'message': 'Votre commande #CMD-${commande.idCommande.toString().padLeft(4, '0')} a été créée avec succès.',
+      'reference_type': 'commande',
+      'reference_id': commande.idCommande,
+      'lien_action': '/orders/${commande.idCommande}',
+    });
+
+    // Notify the vendor
+    if (idArtisan != null) {
+      await supabaseClient.from('notifications').insert({
+        'id_client': idArtisan,
+        'type': 'COMMANDE',
+        'titre': 'Nouvelle commande reçue',
+        'message': 'Vous avez reçu une nouvelle commande #CMD-${commande.idCommande.toString().padLeft(4, '0')}.',
+        'reference_type': 'commande',
+        'reference_id': commande.idCommande,
+        'lien_action': '/vendeur/commande-detail',
+      });
+    }
+
     return commande.toEntity();
   }
 

@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:marketplacemada/core/di/injection_container.dart';
+import 'package:marketplacemada/core/services/storage_service.dart';
 import 'package:marketplacemada/features/produits/domain/entities/produit_entity.dart';
 import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
 import 'package:marketplacemada/features/vendeur/data/datasources/vendeur_remote_datasource.dart';
@@ -10,8 +11,9 @@ import 'package:marketplacemada/features/vendeur/domain/repositories/vendeur_rep
 
 class VendeurRepositoryImpl implements VendeurRepository {
   final VendeurRemoteDataSource remoteDataSource;
+  final StorageService storageService;
 
-  VendeurRepositoryImpl(this.remoteDataSource);
+  VendeurRepositoryImpl(this.remoteDataSource, this.storageService);
 
   @override
   Future<List<ProduitEntity>> getVendeurProduits(String idVendeur) async {
@@ -60,8 +62,15 @@ class VendeurRepositoryImpl implements VendeurRepository {
 
   @override
   Future<void> deleteProduit(int idProduit) async {
+    final images = await remoteDataSource.getImageProduits(idProduit);
+    final urls = images.map((img) => img['image_url'] as String).toList();
+
     await remoteDataSource.deleteImageProduits(idProduit);
     await remoteDataSource.deleteProduit(idProduit);
+
+    if (urls.isNotEmpty) {
+      await storageService.deleteImages('products', urls);
+    }
   }
 
   @override
