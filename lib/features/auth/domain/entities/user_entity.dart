@@ -20,4 +20,5 @@ class UserEntity {
   String get fullName => '$prenom $nom';
 
   bool get isVendeur => role == 'VENDEUR';
+  bool get isAdmin => role == 'ADMIN';
 }

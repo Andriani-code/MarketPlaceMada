@@ -78,6 +78,10 @@ import 'package:marketplacemada/features/admin/domain/repositories/vendeur_admin
 import 'package:marketplacemada/features/admin/domain/usecases/get_vendeurs_en_attente_usecase.dart';
 import 'package:marketplacemada/features/admin/domain/usecases/update_statut_vendeur_usecase.dart';
 import 'package:marketplacemada/features/admin/presentation/bloc/vendeur_admin_bloc.dart';
+import 'package:marketplacemada/features/admin/data/datasources/admin_remote_datasource.dart';
+import 'package:marketplacemada/features/admin/data/repositories/admin_repository_impl.dart';
+import 'package:marketplacemada/features/admin/domain/repositories/admin_repository.dart';
+import 'package:marketplacemada/features/admin/presentation/bloc/admin_bloc.dart';
 
 // Adresse (Profile)
 import 'package:marketplacemada/features/profile/data/datasources/adresse_remote_datasource.dart';
@@ -309,6 +313,20 @@ Future<void> initDependencies() async {
       getVendeursEnAttenteUseCase: sl(),
       updateStatutVendeurUseCase: sl(),
     ),
+  );
+
+  // ==========================================
+  // Admin (Admin général)
+  // ==========================================
+
+  sl.registerLazySingleton<AdminRemoteDataSource>(
+    () => AdminRemoteDataSource(sl()),
+  );
+  sl.registerLazySingleton<AdminRepository>(
+    () => AdminRepositoryImpl(sl()),
+  );
+  sl.registerFactory(
+    () => AdminBloc(adminRepository: sl()),
   );
 
   // ==========================================

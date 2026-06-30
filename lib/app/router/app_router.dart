@@ -20,6 +20,11 @@ import 'package:marketplacemada/features/produits/presentation/pages/search_scre
 import 'package:marketplacemada/features/paiement/presentation/pages/paiement_flow_screen.dart';
 import 'package:marketplacemada/features/paiement/presentation/pages/artisan_verification_screen.dart';
 import 'package:marketplacemada/features/admin/presentation/pages/vendeur_validation_screen.dart';
+import 'package:marketplacemada/features/admin/presentation/pages/admin_dashboard_screen.dart';
+import 'package:marketplacemada/features/admin/presentation/pages/admin_users_screen.dart';
+import 'package:marketplacemada/features/admin/presentation/pages/admin_categories_screen.dart';
+import 'package:marketplacemada/features/admin/presentation/pages/admin_products_screen.dart';
+import 'package:marketplacemada/features/admin/presentation/pages/admin_reviews_screen.dart';
 import 'package:marketplacemada/features/orders/domain/entities/commande_entity.dart';
 import 'package:marketplacemada/features/auth/presentation/bloc/auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,6 +62,11 @@ class AppRoutes {
   static const String vendeurValidation = '/vendeur-validation';
   static const String vendeur = '/vendeur';
   static const String vendeurPublicProfile = '/vendeur-public';
+  static const String adminDashboard = '/admin';
+  static const String adminUsers = '/admin/users';
+  static const String adminCategories = '/admin/categories';
+  static const String adminProducts = '/admin/products';
+  static const String adminReviews = '/admin/reviews';
   static const String avisForm = '/avis-form';
 
   static final GoRouter router = GoRouter(
@@ -88,8 +98,22 @@ class AppRoutes {
         '/vendeur/commande-detail',
       };
 
+      // Routes admin : réservées au rôle ADMIN
+      const adminRoutes = {
+        AppRoutes.adminDashboard,
+        AppRoutes.adminUsers,
+        AppRoutes.adminCategories,
+        AppRoutes.adminProducts,
+        AppRoutes.adminReviews,
+      };
+
       if (protectedRoutes.contains(path) && !isAuth) {
         return AppRoutes.loginScreen;
+      }
+
+      if (adminRoutes.contains(path)) {
+        if (!isAuth) return AppRoutes.loginScreen;
+        if (!authState.user.isAdmin) return AppRoutes.homeScreen;
       }
 
       return null; // pas de redirect
@@ -188,6 +212,12 @@ class AppRoutes {
           return VendeurPublicProfileScreen(idVendeur: idVendeur);
         },
       ),
+      // Routes admin
+      GoRoute(path: adminDashboard, builder: (context, state) => const AdminDashboardScreen()),
+      GoRoute(path: adminUsers, builder: (context, state) => const AdminUsersScreen()),
+      GoRoute(path: adminCategories, builder: (context, state) => const AdminCategoriesScreen()),
+      GoRoute(path: adminProducts, builder: (context, state) => const AdminProductsScreen()),
+      GoRoute(path: adminReviews, builder: (context, state) => const AdminReviewsScreen()),
       GoRoute(
         path: avisForm,
         builder: (context, state) {
