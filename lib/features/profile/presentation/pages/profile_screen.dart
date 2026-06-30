@@ -13,6 +13,8 @@ import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.
 import 'package:marketplacemada/features/profile/presentation/bloc/adresse_event.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
 import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_bloc.dart';
+import 'package:marketplacemada/features/panier/presentation/bloc/panier_state.dart';
 import 'package:marketplacemada/core/di/injection_container.dart';
 import '../widgets/profile_addresses_widget.dart';
 import '../widgets/profile_app_bar_widget.dart';
@@ -262,10 +264,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: AppNavigation(
-        currentIndex: 4,
-        onTap: _onNavTap,
-        cartCount: 2,
+      bottomNavigationBar: BlocBuilder<PanierBloc, PanierState>(
+        builder: (context, state) {
+          final cartCount = state is PanierLoaded ? state.panier.length : 0;
+          return AppNavigation(
+            currentIndex: 4,
+            onTap: _onNavTap,
+            cartCount: cartCount,
+          );
+        },
       ),
     );
   }
