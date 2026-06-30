@@ -10,9 +10,10 @@ import 'package:marketplacemada/features/orders/presentation/bloc/commande_bloc.
 import 'package:marketplacemada/features/orders/presentation/bloc/commande_event.dart';
 import 'package:marketplacemada/features/profile/presentation/bloc/adresse_bloc.dart';
 import 'package:marketplacemada/features/profile/presentation/bloc/adresse_event.dart';
+import 'package:marketplacemada/features/favoris/presentation/bloc/favori_bloc.dart';
+import 'package:marketplacemada/features/favoris/presentation/bloc/favori_event.dart';
 import '../widgets/profile_addresses_widget.dart';
 import '../widgets/profile_app_bar_widget.dart';
-import '../widgets/profile_favorites_widget.dart';
 import '../widgets/profile_orders_widget.dart';
 import '../widgets/profile_settings_widget.dart';
 import '../widgets/profile_user_card_widget.dart';
@@ -112,9 +113,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     ProfileAppBarWidget(userName: user.fullName),
                     Expanded(
-                      child: SingleChildScrollView(
-                        physics: const ClampingScrollPhysics(),
-                        child: Column(
+                      child: RefreshIndicator(
+                        onRefresh: () async {
+                          _loadUserData();
+                          final authState = context.read<AuthBloc>().state;
+                          if (authState is AuthAuthenticated) {
+                            context.read<FavoriBloc>().add(LoadFavoris(authState.user.id));
+                          }
+                        },
+                        child: SingleChildScrollView(
+                          physics: const ClampingScrollPhysics(),
+                          child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const SizedBox(height: 12),
@@ -202,8 +211,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               child: ProfileOrdersWidget(),
                             ),
                             const SizedBox(height: 20),
-                            const ProfileFavoritesWidget(),
-                            const SizedBox(height: 20),
                             const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 16),
                               child: ProfileAddressesWidget(),
@@ -218,8 +225,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                     ),
-                  ],
-                );
+                  ),
+                ],
+              );
               }
 
               return _buildNotConnectedView();
