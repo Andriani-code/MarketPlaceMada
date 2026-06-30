@@ -32,6 +32,7 @@ import 'package:marketplacemada/features/vendeur/presentation/pages/mes_produits
 import 'package:marketplacemada/features/vendeur/presentation/pages/produit_form_screen.dart';
 import 'package:marketplacemada/features/vendeur/presentation/pages/commandes_vendeur_screen.dart';
 import 'package:marketplacemada/features/vendeur/presentation/pages/commande_vendeur_detail_screen.dart';
+import 'package:marketplacemada/features/vendeur/presentation/pages/vendeur_public_profile_screen.dart';
 
 class AppRoutes {
   static const String initial = '/';
@@ -55,6 +56,7 @@ class AppRoutes {
   static const String artisanVerification = '/artisan-verification';
   static const String vendeurValidation = '/vendeur-validation';
   static const String vendeur = '/vendeur';
+  static const String vendeurPublicProfile = '/vendeur-public';
   static const String avisForm = '/avis-form';
 
   static final GoRouter router = GoRouter(
@@ -178,6 +180,13 @@ class AppRoutes {
         builder: (context, state) => CommandeVendeurDetailScreen(
           order: state.extra as CommandeEntity,
         ),
+      ),
+      GoRoute(
+        path: vendeurPublicProfile,
+        builder: (context, state) {
+          final idVendeur = state.uri.queryParameters['id'] ?? state.extra as String? ?? '';
+          return VendeurPublicProfileScreen(idVendeur: idVendeur);
+        },
       ),
       GoRoute(
         path: avisForm,

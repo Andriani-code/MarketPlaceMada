@@ -13,7 +13,10 @@ class ProfileAddressesWidget extends StatelessWidget {
     return BlocBuilder<AdresseBloc, AdresseState>(
       builder: (context, state) {
         if (state is AdresseLoading && state is! AdressesLoaded) {
-          return const Center(child: CircularProgressIndicator());
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+          );
         }
 
         final adresses = state is AdressesLoaded ? state.adresses : <AdresseEntity>[];
@@ -99,12 +102,9 @@ class ProfileAddressesWidget extends StatelessWidget {
                             height: 1.5,
                           ),
                         ),
-                        SizedBox(
-                          height: 3,
-                          child: Text(
-                            principale.telephone ?? 'Non renseigné',
-                            style: const TextStyle(fontSize: 12, color: Color(0xFF666666)),
-                          ),
+                        Text(
+                          principale.telephone ?? 'Non renseigné',
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF666666)),
                         ),
                       ],
                     ),

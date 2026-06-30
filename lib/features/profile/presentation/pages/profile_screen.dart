@@ -105,10 +105,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 return _buildNotConnectedView();
               }
 
-              if (authState is AuthLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
               if (authState is AuthAuthenticated) {
                 final user = authState.user;
 
@@ -117,7 +113,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ProfileAppBarWidget(userName: user.fullName),
                     Expanded(
                       child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
+                        physics: const ClampingScrollPhysics(),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

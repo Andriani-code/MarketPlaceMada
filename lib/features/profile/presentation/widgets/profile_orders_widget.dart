@@ -93,8 +93,11 @@ class ProfileOrdersWidget extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 12,
+                alignment: WrapAlignment.spaceAround,
+                runAlignment: WrapAlignment.center,
                 children: statuses.map((status) {
                   final count = status['count'] as int;
                   final hasCount = status['hasCount'] as bool;

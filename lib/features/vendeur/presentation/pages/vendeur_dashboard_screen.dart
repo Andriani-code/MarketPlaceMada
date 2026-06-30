@@ -143,7 +143,7 @@ class _VendeurDashboardScreenState extends State<VendeurDashboardScreen> {
         // Switch back to client profile button
         InkWell(
           onTap: () {
-            context.go(AppRoutes.profileScreen);
+            context.pop();
           },
           borderRadius: BorderRadius.circular(12),
           child: Container(
